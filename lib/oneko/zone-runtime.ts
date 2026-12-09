@@ -12,6 +12,7 @@ import {
 import type { CatRuntimeState, ObstacleRect, PathPoint } from "./types";
 import type { CatAnimationDeps } from "./animation/deps";
 import { errandPoint } from "./animation/errand-point";
+import { syncZoneElements } from "./zone-watch";
 
 export const EMPTY_ZONES: readonly OnekoZone[] = [];
 export type ZoneRuntimeState = {
@@ -21,6 +22,8 @@ export type ZoneRuntimeState = {
   signature: string;
   /** Frame the zone rects were last read from the DOM; -Infinity forces a re-read. */
   collectedFrame: number;
+  /** Elements the last read looked at, watched for changes that move or hide them. */
+  elements: Element[];
   targetId: string | null;
   visitFrames: number;
   cooldownFrames: number;
@@ -36,6 +39,7 @@ export function createZoneState(): ZoneRuntimeState {
     favorites: [],
     signature: "",
     collectedFrame: -Infinity,
+    elements: [],
     targetId: null,
     visitFrames: 0,
     cooldownFrames: 50,
@@ -55,7 +59,15 @@ export function invalidateZones(s: CatRuntimeState): void {
 function collect(s: CatRuntimeState, radius: number) {
   const zones = s.zoneState;
   zones.collectedFrame = s.frameCount;
-  const resolved = collectZones(zones.definitions);
+  const elements: Element[] = [];
+  const resolved = collectZones(zones.definitions, elements);
+  if (
+    elements.length !== zones.elements.length ||
+    elements.some((element, index) => element !== zones.elements[index])
+  ) {
+    zones.elements = elements;
+    syncZoneElements();
+  }
   const signature = JSON.stringify([resolved, radius]);
   if (signature === zones.signature) return;
   zones.signature = signature;

@@ -282,6 +282,10 @@
           "type": "registry:lib"
         },
         {
+          "path": "lib/oneko/zone-watch.ts",
+          "type": "registry:lib"
+        },
+        {
           "path": "lib/oneko/zones.ts",
           "type": "registry:lib"
         }

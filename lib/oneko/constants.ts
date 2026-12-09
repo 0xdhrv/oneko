@@ -7,8 +7,12 @@ export const STEER_LERP = 0.3;
 export const MAX_VEL_FACTOR = 1.5;
 
 export const OBSTACLE_INTERVAL = 30;
-/** Ticks between re-reading zone rects; scrolling and resizing also trigger a re-read. */
-export const ZONE_INTERVAL = 5;
+/**
+ * Ticks between safety re-reads of zone rects, for changes no observer reports (a stylesheet or
+ * hover state hiding a zone, content above it pushing it down). Page mutations, zone resizes,
+ * scrolling, and resizing trigger a re-read on the next tick.
+ */
+export const ZONE_INTERVAL = 30;
 /** Quiet time after the last scroll or resize before the page's obstacles are scanned again. */
 export const SCROLL_SETTLE_MS = 150;
 export const MIN_OBSTACLE_AREA = 500;

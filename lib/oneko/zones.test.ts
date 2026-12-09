@@ -7,7 +7,8 @@ import {
   expandRect,
   nearestSafePoint,
 } from "./zones";
-import { refreshZones, updateZoneTarget } from "./zone-runtime";
+import { invalidateZones, refreshZones, updateZoneTarget } from "./zone-runtime";
+import { watchZones } from "./zone-watch";
 import { ZONE_INTERVAL } from "./constants";
 import { createInitialCatState } from "./initial-state";
 import { DEFAULT_ONEKO_PLAYGROUND_STATE } from "./playground-defaults";
@@ -200,5 +201,112 @@ describe("occasional favorite spots", () => {
     s.zoneState.blocked = [rect];
     updateZoneTarget(s, 500, 500, () => 0.9);
     expect(containsPoint(rect, s.zoneState.movementTarget)).toBe(false);
+  });
+});
+
+describe("zone invalidation instead of polling", () => {
+  class FakeObserver {
+    static made: FakeObserver[] = [];
+    observe = vi.fn();
+    unobserve = vi.fn();
+    disconnect = vi.fn();
+    constructor(public callback: (records: unknown[]) => void) {
+      FakeObserver.made.push(this);
+    }
+  }
+  /** Just enough of an element: matches its own selectors, contains its children. */
+  function fakeElement(selectorsMatched: string[], children: object[] = []) {
+    const element = {
+      nodeType: 1,
+      matches: (selector: string) => selectorsMatched.includes(selector),
+      querySelector: () => null,
+      contains: (node: object) => node === element || children.includes(node),
+      closest: () => null,
+      getBoundingClientRect: () => rect,
+    };
+    return element;
+  }
+
+  it("re-reads zones when the page changes a zone, and stops observing when the cat leaves", () => {
+    vi.stubGlobal("window", { innerWidth: 500, innerHeight: 500 });
+    vi.stubGlobal("getComputedStyle", () => ({
+      visibility: "visible",
+      display: "block",
+    }));
+    FakeObserver.made = [];
+    vi.stubGlobal("MutationObserver", FakeObserver);
+    vi.stubGlobal("ResizeObserver", FakeObserver);
+    const zone = fakeElement(["#keep-out"]);
+    const parent = fakeElement([], [zone]);
+    const unrelated = fakeElement([]);
+    const ownElement = fakeElement(["#keep-out"]);
+    const querySelectorAll = vi.fn((selector: string) => (selector === "#keep-out" ? [zone] : []));
+    vi.stubGlobal("document", { querySelectorAll });
+    const d = deps(),
+      s = d.stateRef.current;
+    s.zoneState.definitions = [{ id: "moving", type: "avoid", selector: "#keep-out" }];
+    const stop = watchZones({
+      state: () => s,
+      own: [ownElement as unknown as Element],
+      invalidate: () => invalidateZones(s),
+    });
+    const [mutations, resizes] = FakeObserver.made;
+    expect(mutations.observe).toHaveBeenCalledWith(
+      document,
+      expect.objectContaining({
+        attributes: true,
+        childList: true,
+        subtree: true,
+      }),
+    );
+    refreshZones(d);
+    expect(s.zoneState.collectedFrame).toBe(0);
+    expect(resizes.observe).toHaveBeenCalledWith(zone);
+    // No polling: nothing is read again until something changes.
+    for (let tick = 0; tick < ZONE_INTERVAL - 1; tick++) {
+      s.frameCount++;
+      refreshZones(d);
+    }
+    expect(querySelectorAll).toHaveBeenCalledTimes(2);
+
+    const reread = (records: unknown[]) => {
+      s.zoneState.collectedFrame = s.frameCount;
+      mutations.callback(records);
+      return s.zoneState.collectedFrame === -Infinity;
+    };
+    expect(reread([{ type: "attributes", attributeName: "class", target: unrelated }])).toBe(false);
+    expect(reread([{ type: "attributes", attributeName: "style", target: ownElement }])).toBe(
+      false,
+    );
+    expect(reread([{ type: "attributes", attributeName: "class", target: zone }])).toBe(true);
+    // A class on an ancestor can hide the zone.
+    expect(reread([{ type: "attributes", attributeName: "class", target: parent }])).toBe(true);
+    // An element that just became a data-oneko-zone.
+    const marked = fakeElement(["[data-oneko-zone]"]);
+    expect(
+      reread([
+        {
+          type: "attributes",
+          attributeName: "data-oneko-zone",
+          target: marked,
+        },
+      ]),
+    ).toBe(true);
+    expect(reread([{ type: "childList", addedNodes: [], removedNodes: [parent] }])).toBe(true);
+    expect(reread([{ type: "childList", addedNodes: [{ nodeType: 3 }], removedNodes: [] }])).toBe(
+      false,
+    );
+
+    // Layout: the first size report is not a change; a new size is.
+    const size = (width: number) => [{ target: zone, contentRect: { width, height: 20 } }];
+    s.zoneState.collectedFrame = 0;
+    resizes.callback(size(100));
+    expect(s.zoneState.collectedFrame).toBe(0);
+    resizes.callback(size(120));
+    expect(s.zoneState.collectedFrame).toBe(-Infinity);
+
+    stop();
+    expect(mutations.disconnect).toHaveBeenCalledOnce();
+    expect(resizes.disconnect).toHaveBeenCalledOnce();
   });
 });

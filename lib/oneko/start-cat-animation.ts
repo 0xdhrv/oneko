@@ -1,5 +1,6 @@
 import { ONEKO_DEFAULTS } from "./defaults";
 import { invalidateZones, refreshZones } from "./zone-runtime";
+import { watchZones } from "./zone-watch";
 import { hideBubble, showBubble } from "./animation/bubbles";
 import { makePettable, watchPage } from "./animation/attention";
 import { createFrameLoop } from "./animation/frame";
@@ -26,9 +27,7 @@ export interface StartCatAnimationOptions {
   stateRef: { current: CatRuntimeState };
   elRef: { current: HTMLDivElement | null };
   lastStateRef: { current: CatActivityState };
-  onStateChangeRef: {
-    current: ((state: CatActivityState) => void) | undefined;
-  };
+  onStateChangeRef: { current: ((state: CatActivityState) => void) | undefined };
   liveStateRef?: { current: CatLiveState };
   persistPosition: boolean;
   storageKey?: string;
@@ -185,7 +184,16 @@ export function startCatAnimation({
   const leavePack = joinPack(stateRef.current);
   const stopWatchingPage = watchPage(deps);
   const stopPetting = pettable ? makePettable(deps) : undefined;
-  const stopObservers = retainObstacleScan();
+  const releaseObstacleScan = retainObstacleScan();
+  const stopWatchingZones = watchZones({
+    state: () => stateRef.current,
+    own: [el, bubbleEl, debugSVG, debugWrapper],
+    invalidate: () => invalidateZones(stateRef.current),
+  });
+  const stopObservers = () => {
+    stopWatchingZones();
+    releaseObstacleScan();
+  };
   const stopAnimationLoop = startAnimationLoop(stateRef, frame);
 
   return () => {
