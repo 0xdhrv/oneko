@@ -27,6 +27,7 @@ Changing `skin` swaps the coat in place without resetting the cat's position or 
 skin IDs fall back to `classic`. `hueRotate` remains available for tinting; selecting a coat in the
 playground clears the tint to show the original art.
 
+The `oneko` registry item ships only the classic coat; add `oneko-skins` for the other 23.
 `lib/oneko/skins.ts` is the typed catalog. The classic sheet is inline in `lib/oneko/skin-classic.json`;
 every other coat is a PNG data URL in its own `lib/oneko/skin-sheets/<id>.json`, which loads as a
 separate chunk the first time that coat is shown. The component and its previews work without

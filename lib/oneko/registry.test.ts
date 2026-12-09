@@ -1,4 +1,12 @@
-import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, symlinkSync, rmSync } from "node:fs";
+import {
+  readdirSync,
+  readFileSync,
+  mkdtempSync,
+  mkdirSync,
+  writeFileSync,
+  symlinkSync,
+  rmSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import ts from "typescript";
 import { dirname, resolve, join, posix } from "node:path";
@@ -6,28 +14,48 @@ import { expect, it } from "vitest";
 import registry from "../../registry.json";
 import generated from "../../public/r/oneko.json";
 import { deriveClassicItem } from "../../scripts/build-registry.mjs";
-import { loaderModule } from "../../scripts/skin-sheets.mjs";
+import { loaderModule, skinRegistryFiles } from "../../scripts/skin-sheets.mjs";
 import { DEFAULT_ONEKO_PLAYGROUND_STATE, SETTING_RANGES } from "./playground-defaults";
 import { createOnekoUsage } from "./usage";
 import { getBundledSkinSource } from "../bundled-skins";
 import { ONEKO_SKINS } from "./skins";
 
 type RegistryItem = typeof generated;
-const LOADERS_PATH = "lib/oneko/skin-sheet-loaders.ts";
-const SHEETS_DIR = "lib/oneko/skin-sheets/";
-const variants = ["oneko", "oneko-classic"] as const;
+type RegistryFile = RegistryItem["files"][number];
+const LOADERS_TARGET = "lib/oneko/skin-sheet-loaders.ts";
+const sheetIds = readdirSync("lib/oneko/skin-sheets")
+  .map((file) => file.replace(/\.json$/, ""))
+  .sort();
 
-function readItem(name: (typeof variants)[number]): RegistryItem {
+/** What each install command writes: oneko-skins pulls in oneko first, then replaces its loaders. */
+const installs = {
+  oneko: ["oneko"],
+  "oneko-skins": ["oneko", "oneko-skins"],
+} as const;
+type Install = keyof typeof installs;
+const installNames = Object.keys(installs) as Install[];
+
+function readItem(name: string): RegistryItem {
   return JSON.parse(readFileSync(resolve(`public/r/${name}.json`), "utf8"));
 }
 
-function compileExamples(item: RegistryItem, examples: string[]): string[] {
+const targetOf = (file: RegistryFile) => file.target ?? file.path;
+
+function install(name: Install): RegistryFile[] {
+  // shadcn installs dependencies first and keeps the last file written to each target.
+  const files = new Map<string, RegistryFile>();
+  for (const item of installs[name])
+    for (const file of readItem(item).files) files.set(targetOf(file), file);
+  return [...files.values()];
+}
+
+function compileExamples(files: RegistryFile[], examples: string[]): string[] {
   const destination = mkdtempSync(join(tmpdir(), "oneko-registry-"));
   try {
     // Reuse package types, but exclude site source so omitted registry files fail compilation.
     symlinkSync(resolve("node_modules"), join(destination, "node_modules"), "dir");
-    for (const file of item.files) {
-      const target = resolve(destination, file.target ?? file.path);
+    for (const file of files) {
+      const target = resolve(destination, targetOf(file));
       mkdirSync(dirname(target), { recursive: true });
       writeFileSync(target, file.content);
     }
@@ -58,9 +86,8 @@ function compileExamples(item: RegistryItem, examples: string[]): string[] {
   }
 }
 
-it.each(variants)("%s ships the complete component dependency closure", (name) => {
-  const item = readItem(name);
-  const files = new Map(item.files.map((file) => [file.path, file.content]));
+it.each(installNames)("installing %s ships the complete component dependency closure", (name) => {
+  const files = new Map(install(name).map((file) => [targetOf(file), file.content]));
   const visited = new Set<string>();
   const visit = (path: string) => {
     if (visited.has(path)) return;
@@ -84,52 +111,55 @@ it.each(variants)("%s ships the complete component dependency closure", (name) =
     }
   };
   visit("components/oneko.tsx");
+  const sheets = [...visited].filter((path) => path.startsWith("lib/oneko/skin-sheets/"));
+  expect(sheets).toHaveLength(name === "oneko" ? 0 : sheetIds.length);
 });
 
-it.each(variants)("%s publishes current sources and the intended sprite data", (name) => {
+it.each(["oneko", "oneko-skins"])("%s publishes current sources", (name) => {
   const item = readItem(name);
+  const manifest = registry.items.find((entry) => entry.name === name)!;
   expect(item.files.map((file) => file.path).sort()).toEqual(
-    registry.items[0].files
-      .map((file) => file.path)
-      .filter((path) => name === "oneko" || !path.startsWith(SHEETS_DIR))
-      .sort(),
+    manifest.files.map((file) => file.path).sort(),
   );
   for (const file of item.files) {
     const source = readFileSync(resolve(file.path), "utf8");
-    if (name === "oneko-classic" && file.path === LOADERS_PATH) {
-      expect(file.content).toBe(loaderModule([]));
-    } else {
-      expect(file.content, `Rebuild the registry: ${file.path} is stale`).toBe(source);
-    }
+    expect(file.content, `Rebuild the registry: ${file.path} is stale`).toBe(source);
   }
 });
 
-it("derives a classic item by dropping only the coat sheets and their loaders", () => {
-  const classic = deriveClassicItem(generated) as RegistryItem;
-  expect(classic.name).toBe("oneko-classic");
-  expect(classic.dependencies).toEqual(generated.dependencies);
-  expect(classic.registryDependencies).toEqual(generated.registryDependencies);
-  for (const file of generated.files) {
-    const counterpart = classic.files.find((entry) => entry.path === file.path);
-    if (file.path.startsWith(SHEETS_DIR)) expect(counterpart).toBeUndefined();
-    else if (file.path === LOADERS_PATH) expect(counterpart!.content).toBe(loaderModule([]));
-    else expect(counterpart).toEqual(file);
-  }
-});
-
-it("publishes both variants in the discoverable registry index with a substantially smaller classic item", () => {
-  const index = JSON.parse(readFileSync(resolve("public/r/registry.json"), "utf8"));
-  expect(index.items.map((item: { name: string }) => item.name)).toEqual(variants);
-  const full = readItem("oneko");
-  const classic = readItem("oneko-classic");
-  expect(classic).toEqual(deriveClassicItem(full));
-  expect(Buffer.byteLength(JSON.stringify(classic))).toBeLessThan(
-    Buffer.byteLength(JSON.stringify(full)) * 0.75,
+it("keeps every coat but classic out of the base item", () => {
+  const base = readItem("oneko");
+  expect(JSON.stringify(base).match(/data:image\/png/g)).toHaveLength(1);
+  expect(base.files.find((file) => targetOf(file) === LOADERS_TARGET)?.content).toBe(
+    loaderModule([]),
   );
 });
 
-it.each(variants)(
-  "%s compiles isolated studio exports and custom sprites",
+it("ships every other coat and the full loader map in oneko-skins, on top of oneko", () => {
+  const skins = readItem("oneko-skins");
+  expect(skins.files.map(({ path, type, target }) => ({ path, type, target }))).toEqual(
+    skinRegistryFiles(sheetIds),
+  );
+  expect(skins.registryDependencies).toEqual([`${registry.homepage}/r/oneko.json`]);
+  const loaders = install("oneko-skins").find((file) => targetOf(file) === LOADERS_TARGET);
+  expect(loaders?.content).toBe(readFileSync(resolve(LOADERS_TARGET), "utf8"));
+});
+
+it("keeps oneko-classic as the same installation as oneko under its old URL", () => {
+  const index = JSON.parse(readFileSync(resolve("public/r/registry.json"), "utf8"));
+  expect(index.items.map((item: { name: string }) => item.name)).toEqual([
+    "oneko",
+    "oneko-skins",
+    "oneko-classic",
+  ]);
+  const base = readItem("oneko");
+  const classic = readItem("oneko-classic");
+  expect(classic).toEqual(deriveClassicItem(base));
+  expect(classic.files).toEqual(base.files);
+});
+
+it.each(installNames)(
+  "installing %s compiles isolated studio exports and custom sprites",
   (name) => {
     const configured = {
       ...DEFAULT_ONEKO_PLAYGROUND_STATE,
@@ -154,18 +184,18 @@ it.each(variants)(
      const thoughts = ["Hello", "Treats?"] as const;
      export default function Example() { return <><Oneko /><Oneko spriteSrc="/cat.png" bubbleText={thoughts} /></>; }`,
     ];
-    expect(compileExamples(readItem(name), examples)).toEqual([]);
+    expect(compileExamples(install(name), examples)).toEqual([]);
   },
   30_000,
 );
 
-it.each(variants)(
-  "%s exposes exactly its available skin types and catalog",
+it.each(installNames)(
+  "installing %s exposes exactly its available skin types and catalog",
   (name) => {
-    const skins = name === "oneko" ? ONEKO_SKINS.map(({ id }) => id) : ["classic"];
+    const skins = name === "oneko-skins" ? ONEKO_SKINS.map(({ id }) => id) : ["classic"];
     const unavailableSkinCheck =
-      name === "oneko-classic"
-        ? `// @ts-expect-error Classic installation does not bundle calico.
+      name === "oneko"
+        ? `// @ts-expect-error The base installation does not bundle calico.
          const unavailable = <Oneko skin="calico" />;`
         : "";
     const example = `import Oneko, { type OnekoSkin } from "@/components/oneko";
@@ -174,7 +204,7 @@ it.each(variants)(
     const available: (typeof skins)[number] = ONEKO_SKINS[0].id;
     ${unavailableSkinCheck}
     export default function Example() { return skins.map(skin => <Oneko key={skin} skin={skin} />); }`;
-    expect(compileExamples(readItem(name), [example])).toEqual([]);
+    expect(compileExamples(install(name), [example])).toEqual([]);
   },
   30_000,
 );

@@ -23,7 +23,7 @@ Open [http://localhost:3000](http://localhost:3000) to use the playground.
 | Command                               | Description                                            |
 | ------------------------------------- | ------------------------------------------------------ |
 | `pnpm dev`                            | Start the local playground server.                     |
-| `pnpm run registry:build`             | Build `public/r/oneko.json` from `registry.json`.      |
+| `pnpm run registry:build`             | Build `public/r/*.json` from `registry.json`.          |
 | `pnpm build`                          | Build registry output, then build the hosted site.     |
 | `pnpm start`                          | Start the production server after a build.             |
 | `pnpm build:cloudflare`               | Build the registry, site, and OpenNext Worker.         |
@@ -48,8 +48,8 @@ pnpm preview
 ```
 
 Open the local Workers URL printed by Wrangler (normally `http://localhost:8787`). Check
-`/`, `/studio`, `/docs`, `/docs.md`, `/llms.txt`, `/llms-full.txt`, `/r/oneko.json`, and
-`/r/oneko-classic.json`. Requests to `/` and `/docs` with `Accept: text/markdown` should
+`/`, `/studio`, `/docs`, `/docs.md`, `/llms.txt`, `/llms-full.txt`, `/r/oneko.json`,
+`/r/oneko-skins.json`, and `/r/oneko-classic.json`. Requests to `/` and `/docs` with `Accept: text/markdown` should
 return Markdown, and missing pages should return HTTP 404.
 
 To publish from your machine, run `pnpm exec wrangler login`, then `pnpm deploy`.
@@ -91,26 +91,32 @@ are ignored by Git. Run `pnpm cf-typegen` after changing bindings if server code
 
 ## Registry
 
-The public install command is:
+The public install commands are:
 
 ```bash
-npx shadcn@latest add https://oneko.dhrv.pw/r/oneko.json
+npx shadcn@latest add https://oneko.dhrv.pw/r/oneko.json        # classic coat
+npx shadcn@latest add https://oneko.dhrv.pw/r/oneko-skins.json  # plus the other 23 coats
 ```
 
 `registry.json` is the source of truth. `pnpm run registry:build` emits:
 
 - `public/r/oneko.json`
+- `public/r/oneko-skins.json`
 - `public/r/oneko-classic.json`
 - `public/r/registry.json`
 
 `prebuild` runs `registry:build`, so production builds keep the generated registry files current.
-After shadcn builds the full item, `scripts/build-registry.mjs` derives the classic item by
-replacing only its sprite-sheet data. The catalog filters itself against available sheets, and
-the engine source stays identical. Registry tests compile both variants in isolated projects.
+`oneko` installs `registry/oneko/skin-sheet-loaders.ts`, an empty loader map, as
+`lib/oneko/skin-sheet-loaders.ts`. `oneko-skins` lists `oneko` as a registry dependency and ships
+the full map plus one JSON file per coat; shadcn writes dependencies first, so its map wins. The
+catalog filters itself against the installed loaders, and the engine source stays identical.
+`node scripts/skin-sheets.mjs` regenerates both loader maps and the `oneko-skins` file list.
+`scripts/build-registry.mjs` then copies `oneko` as `oneko-classic`, so the old URL keeps working.
+Registry tests compile both installations in isolated projects.
 
 Run `node scripts/measure-registry.mjs` after rebuilding to compare minified and gzipped consumer
-bundles. It builds both generated installations with the same Vite settings and excludes React
-from both measurements.
+bundles. It builds both installations with the same Vite settings and excludes React from both
+measurements.
 
 ## Browser checks
 

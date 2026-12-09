@@ -7,15 +7,20 @@ import { build } from "vite";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 
-/** Measure the installed component, keeping React/framework cost outside both bundles. */
-async function measure(name) {
+/**
+ * Measure an install, keeping React/framework cost outside both bundles. Items are written in
+ * order, so a later item's file replaces an earlier one at the same target, as with shadcn.
+ */
+async function measure(...names) {
   const destination = mkdtempSync(join(tmpdir(), "oneko-bundle-"));
   try {
-    const item = JSON.parse(readFileSync(resolve(root, `public/r/${name}.json`), "utf8"));
-    for (const file of item.files) {
-      const target = resolve(destination, file.target ?? file.path);
-      mkdirSync(dirname(target), { recursive: true });
-      writeFileSync(target, file.content);
+    for (const name of names) {
+      const item = JSON.parse(readFileSync(resolve(root, `public/r/${name}.json`), "utf8"));
+      for (const file of item.files) {
+        const target = resolve(destination, file.target ?? file.path);
+        mkdirSync(dirname(target), { recursive: true });
+        writeFileSync(target, file.content);
+      }
     }
     const entry = join(destination, "consumer.ts");
     writeFileSync(entry, 'export { default } from "./components/oneko";\n');
@@ -49,30 +54,26 @@ async function measure(name) {
       rawBytes: files.reduce((sum, file) => sum + Buffer.byteLength(file.code), 0),
       gzipBytes: files.reduce((sum, file) => sum + gzipSync(file.code).length, 0),
     });
-    // Initial cost is what every page pays; on-demand chunks load only for non-classic skins.
+    // Initial cost is what every page pays; each other coat is an on-demand chunk of its own.
+    const onDemand = chunks.filter((file) => !file.isEntry);
     return {
-      variant: name,
+      install: names.join(" + "),
       ...size(chunks.filter((file) => file.isEntry)),
-      onDemand: size(chunks.filter((file) => !file.isEntry)),
+      onDemand: size(onDemand),
+      largestOnDemand: size(onDemand.toSorted((a, b) => b.code.length - a.code.length).slice(0, 1)),
     };
   } finally {
     rmSync(destination, { recursive: true, force: true });
   }
 }
 
-const full = await measure("oneko");
-const classic = await measure("oneko-classic");
 console.log(
   JSON.stringify(
     {
       tool: "Vite production build, esbuild minification, ES2022",
       externals: ["react", "react/*"],
-      full,
-      classic,
-      savings: {
-        rawBytes: full.rawBytes - classic.rawBytes,
-        gzipBytes: full.gzipBytes - classic.gzipBytes,
-      },
+      base: await measure("oneko"),
+      withSkins: await measure("oneko", "oneko-skins"),
     },
     null,
     2,
