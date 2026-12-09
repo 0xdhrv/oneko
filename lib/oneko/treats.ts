@@ -1,3 +1,4 @@
+import { wakeAnimationLoop } from "./animation-loop";
 import { pixelArtSVG } from "./pixel-art";
 
 /** A treat on the page, shared by every cat: the first to reach it eats it. */
@@ -60,6 +61,7 @@ export function dropTreat(x: number, y: number, zIndex: number): Treat {
   );
   const treat = { x: clampedX, y: clampedY, el, eaten: false };
   treats.push(treat);
+  wakeAnimationLoop();
   while (treats.length > MAX_TREATS) removeTreat(treats[0]);
   return treat;
 }

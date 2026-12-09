@@ -63,6 +63,7 @@ export function createInitialCatState(options: InitialCatStateOptions): CatRunti
     mousePosX: startX,
     mousePosY: startY,
     frameCount: 0,
+    frameStep: 1,
     idleTime: 0,
     idleAnimation: null as IdleActivityState | null,
     idleAnimationFrame: 0,

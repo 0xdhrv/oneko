@@ -172,6 +172,8 @@ export interface CatRuntimeState {
   mousePosX: number;
   mousePosY: number;
   frameCount: number;
+  /** Frames the current tick stands for: 1, or more while a sleeping pack ticks slowly. */
+  frameStep: number;
   idleTime: number;
   idleAnimation: IdleActivityState | null;
   idleAnimationFrame: number;

@@ -12,6 +12,7 @@ import {
 } from "../constants";
 import { SEASON_MESSAGES } from "../seasons";
 import type { CatAnimationDeps } from "./deps";
+import { chanceThisTick } from "./frame/tick-prelude";
 
 export function pickFromPool(deps: CatAnimationDeps, pool: readonly string[]) {
   const s = deps.stateRef.current;
@@ -159,14 +160,15 @@ function positionBubble(deps: CatAnimationDeps) {
 
 function tickVisibleBubble(deps: CatAnimationDeps) {
   const s = deps.stateRef.current;
-  s.bubbleTimer -= 1;
+  s.bubbleTimer -= s.frameStep;
   if (s.bubbleTimer <= 0) {
     hideBubble(deps);
   }
 }
 
 function tickBubbleCooldown(deps: CatAnimationDeps) {
-  deps.stateRef.current.bubbleCooldown -= 1;
+  const s = deps.stateRef.current;
+  s.bubbleCooldown -= s.frameStep;
 }
 
 function shouldTriggerBubble(deps: CatAnimationDeps): boolean {
@@ -178,10 +180,10 @@ function shouldTriggerBubble(deps: CatAnimationDeps): boolean {
   const loopComplaining = s.idleTime === 0 && loopW >= MOUSE_LOOP_WINDING_TRIGGER;
   const moveRateBoost = loopComplaining ? 4.2 : 1;
 
-  if (s.idleTime > idleFrameThreshold && Math.random() < idleRate) {
+  if (s.idleTime > idleFrameThreshold && Math.random() < chanceThisTick(s, idleRate)) {
     return true;
   }
-  return s.idleTime === 0 && Math.random() < moveRate * moveRateBoost;
+  return s.idleTime === 0 && Math.random() < chanceThisTick(s, moveRate * moveRateBoost);
 }
 
 export function updateBubble(deps: CatAnimationDeps) {

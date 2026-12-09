@@ -1,5 +1,5 @@
 import { ONEKO_DEFAULTS } from "./defaults";
-import { refreshZones } from "./zone-runtime";
+import { invalidateZones, refreshZones } from "./zone-runtime";
 import { hideBubble, showBubble } from "./animation/bubbles";
 import { makePettable, watchPage } from "./animation/attention";
 import { createFrameLoop } from "./animation/frame";
@@ -159,7 +159,7 @@ export function startCatAnimation({
   // Zones are re-read on the next tick; the page-wide obstacle scan waits until scrolling settles.
   let settle: ReturnType<typeof setTimeout> | undefined;
   const invalidateObstacles = () => {
-    stateRef.current.zoneState.collectedFrame = -Infinity;
+    invalidateZones(stateRef.current);
     clearTimeout(settle);
     settle = setTimeout(() => {
       invalidateObstacleScan();
