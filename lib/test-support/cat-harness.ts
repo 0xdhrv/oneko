@@ -7,8 +7,9 @@ import { createFrameLoop } from "@/lib/oneko/animation/frame";
 import type { CatAnimationDeps } from "@/lib/oneko/animation/deps";
 import { createPlay } from "@/lib/oneko/animation/play";
 import { ONEKO_DEFAULTS } from "@/lib/oneko/defaults";
-import { createBubble, createCatElement, createDebugHUD, createDebugSVG } from "@/lib/oneko/dom";
+import { createBubble, createCatElement } from "@/lib/oneko/dom";
 import { createInitialCatState, type InitialCatStateOptions } from "@/lib/oneko/initial-state";
+import { invalidateObstacleScan } from "@/lib/oneko/obstacle-scan";
 import type { CatActivityState, CatLiveState } from "@/lib/oneko/types";
 import { asDom, type FakeElement, installFakeDom } from "./fake-dom";
 
@@ -24,6 +25,8 @@ export function createCatHarness({
   ...options
 }: HarnessOptions = {}) {
   const dom = installFakeDom(viewport);
+  // The pack shares one obstacle scan per loop window; frames here never advance that clock.
+  invalidateObstacleScan();
   // A calm, predictable cat: no freeruns, idle animations, bubbles, or errands unless asked.
   const random = vi.spyOn(Math, "random").mockReturnValue(0.5);
   const state = createInitialCatState({
@@ -44,8 +47,6 @@ export function createCatHarness({
     bubbleEl: bubble.wrapper,
     bubbleTextEl: bubble.textEl,
     bubbleTail: bubble.tailWrap,
-    debugSVG: createDebugSVG(10),
-    debugHUD: createDebugHUD(),
     lastStateRef: { current: "idle" },
     onStateChangeRef: { current: (next) => states.push(next) },
     liveStateRef,
