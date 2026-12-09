@@ -4,16 +4,24 @@ import {
   PATH_RECALC_INTERVAL,
   PATH_RECALC_MOUSE_CELLS,
 } from "../constants";
-import { buildGrid, collectObstacles } from "../pathfinding";
+import { loopClock } from "../animation-loop";
+import { obstacleScanVersion, sharedObstacles } from "../obstacle-scan";
+import { buildGrid } from "../pathfinding";
 import type { CatAnimationDeps } from "./deps";
 import { recalculatePath } from "./movement";
 
 export function refreshGridIfNeeded(deps: CatAnimationDeps) {
   const s = deps.stateRef.current;
-  if (s.frameCount - s.lastObstacleRefresh < OBSTACLE_INTERVAL) {
+  // Another cat's newer scan is free to reuse, so every grid follows the latest one.
+  if (
+    s.frameCount - s.lastObstacleRefresh < OBSTACLE_INTERVAL &&
+    s.obstacleVersion === obstacleScanVersion()
+  ) {
     return;
   }
-  const softObstacles = collectObstacles().filter(
+  const scan = sharedObstacles(loopClock());
+  s.obstacleVersion = scan.version;
+  const softObstacles = scan.rects.filter(
     (rect) =>
       !s.zoneState.favorites.some(
         ({ rect: favorite }) =>

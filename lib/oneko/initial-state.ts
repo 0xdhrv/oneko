@@ -68,6 +68,7 @@ export function createInitialCatState(options: InitialCatStateOptions): CatRunti
     idleAnimationFrame: 0,
     obstacleRects: [],
     lastObstacleRefresh: -OBSTACLE_INTERVAL,
+    obstacleVersion: 0,
     grid: null,
     gridCols: 0,
     gridRows: 0,

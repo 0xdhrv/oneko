@@ -16,6 +16,7 @@ import {
 import { createDebugControls } from "./debug-controls/index";
 import { createBubble, createCatElement, createDebugHUD, createDebugSVG } from "./dom";
 import { createKonamiHandler } from "./konami";
+import { invalidateObstacleScan } from "./obstacle-scan";
 import { joinPack, packSize } from "./pack";
 import { createPersistHandler, loadPersistedCatState } from "./persistence";
 import { teardownCatAnimation } from "./teardown";
@@ -25,7 +26,9 @@ export interface StartCatAnimationOptions {
   stateRef: { current: CatRuntimeState };
   elRef: { current: HTMLDivElement | null };
   lastStateRef: { current: CatActivityState };
-  onStateChangeRef: { current: ((state: CatActivityState) => void) | undefined };
+  onStateChangeRef: {
+    current: ((state: CatActivityState) => void) | undefined;
+  };
   liveStateRef?: { current: CatLiveState };
   persistPosition: boolean;
   storageKey?: string;
@@ -159,6 +162,7 @@ export function startCatAnimation({
     stateRef.current.zoneState.collectedFrame = -Infinity;
     clearTimeout(settle);
     settle = setTimeout(() => {
+      invalidateObstacleScan();
       stateRef.current.lastObstacleRefresh = -OBSTACLE_INTERVAL;
       stateRef.current.lastPathRecalcFrame = -PATH_RECALC_INTERVAL;
     }, SCROLL_SETTLE_MS);

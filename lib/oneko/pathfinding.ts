@@ -17,12 +17,15 @@ function neighborIndex(
   return nr * cols + nc;
 }
 
-export function collectObstacles(): ObstacleRect[] {
+/** Measure obstacle candidates; by default every match on the page. */
+export function collectObstacles(
+  candidates: Iterable<Element> = document.querySelectorAll(OBSTACLE_SELECTOR),
+): ObstacleRect[] {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const rects: ObstacleRect[] = [];
 
-  for (const node of document.querySelectorAll(OBSTACLE_SELECTOR)) {
+  for (const node of candidates) {
     // Favorite spots and boxes are places to go, not things to walk around.
     if (node.closest('[data-oneko-zone="attract"],[data-oneko-box]')) continue;
     const r = node.getBoundingClientRect();

@@ -199,6 +199,10 @@
           "type": "registry:lib"
         },
         {
+          "path": "lib/oneko/obstacle-scan.ts",
+          "type": "registry:lib"
+        },
+        {
           "path": "lib/oneko/option-values.ts",
           "type": "registry:lib"
         },
@@ -477,6 +481,10 @@
         },
         {
           "path": "lib/oneko/obstacle-filters.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "lib/oneko/obstacle-scan.ts",
           "type": "registry:lib"
         },
         {
