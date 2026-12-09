@@ -1,14 +1,57 @@
 import { KONAMI_SEQUENCE, KONAMI_TARGET } from "./constants";
 import type { CatRuntimeState } from "./types";
 
+export interface DebugTools {
+  /** Put the overlay and panel on the page and start drawing them. */
+  attach(): void;
+  show(open: boolean): void;
+  remove(): void;
+}
+
+/**
+ * The Konami code toggles debug mode. The tools are loaded on the first toggle,
+ * so pages that never enter the code never download or attach them.
+ */
 export function createKonamiHandler(
   stateRef: { current: CatRuntimeState },
-  debugSVG: SVGSVGElement,
-  debugWrapper: HTMLDivElement,
-): (e: KeyboardEvent) => void {
+  loadDebugTools: () => Promise<DebugTools>,
+): { onKeyDown: (e: KeyboardEvent) => void; dispose: () => void } {
   const konamiBuffer: string[] = [];
+  let tools: DebugTools | undefined;
+  let loading = false;
+  let disposed = false;
 
-  return (e: KeyboardEvent) => {
+  const close = () => {
+    stateRef.current.debugMode = false;
+    stateRef.current.paused = false;
+    stateRef.current.stateLocked = false;
+    stateRef.current.noFollow = false;
+  };
+
+  const open = () => {
+    if (tools) {
+      tools.show(true);
+      return;
+    }
+    if (loading) return;
+    loading = true;
+    loadDebugTools().then(
+      (loaded) => {
+        loading = false;
+        if (disposed) return;
+        tools = loaded;
+        tools.attach();
+        tools.show(stateRef.current.debugMode);
+      },
+      () => {
+        loading = false;
+        // Nothing opened; reset so the code can be entered again.
+        if (!disposed && stateRef.current.debugMode) close();
+      },
+    );
+  };
+
+  const onKeyDown = (e: KeyboardEvent) => {
     konamiBuffer.push(e.code);
     if (konamiBuffer.length > KONAMI_SEQUENCE.length) {
       konamiBuffer.shift();
@@ -17,17 +60,21 @@ export function createKonamiHandler(
       return;
     }
 
-    stateRef.current.debugMode = !stateRef.current.debugMode;
-    if (stateRef.current.debugMode) {
-      debugSVG.style.display = "block";
-      debugWrapper.style.display = "flex";
+    if (!stateRef.current.debugMode) {
+      stateRef.current.debugMode = true;
+      open();
       return;
     }
 
-    debugSVG.style.display = "none";
-    debugWrapper.style.display = "none";
-    stateRef.current.paused = false;
-    stateRef.current.stateLocked = false;
-    stateRef.current.noFollow = false;
+    tools?.show(false);
+    close();
   };
+
+  const dispose = () => {
+    disposed = true;
+    tools?.remove();
+    tools = undefined;
+  };
+
+  return { onKeyDown, dispose };
 }

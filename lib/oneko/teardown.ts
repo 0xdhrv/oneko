@@ -1,7 +1,5 @@
 type CatAnimationElements = {
   el: HTMLDivElement;
-  debugSVG: SVGSVGElement;
-  debugWrapper: HTMLDivElement;
   bubbleEl: HTMLDivElement;
 };
 
@@ -16,7 +14,7 @@ type CatAnimationListeners = {
 };
 
 export function teardownCatAnimation(
-  { el, debugSVG, debugWrapper, bubbleEl }: CatAnimationElements,
+  { el, bubbleEl }: CatAnimationElements,
   {
     onMouseMove,
     onPointerDown,
@@ -38,7 +36,7 @@ export function teardownCatAnimation(
   }
   stopAnimationLoop();
 
-  for (const node of [el, debugSVG, debugWrapper, bubbleEl]) {
+  for (const node of [el, bubbleEl]) {
     if (node.parentNode) {
       node.parentNode.removeChild(node);
     }

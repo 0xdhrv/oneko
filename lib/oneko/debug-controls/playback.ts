@@ -1,6 +1,5 @@
-import { debugColor } from "../constants";
 import type { CatRuntimeState } from "../types";
-import { makeBtn, makeRow, sectionLabel } from "./ui";
+import { debugColor, makeBtn, makeRow, sectionLabel } from "./ui";
 
 export function appendPlaybackSection(
   body: HTMLElement,

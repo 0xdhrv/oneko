@@ -1,4 +1,4 @@
-import { CELL_SIZE, debugColor, TILE } from "./constants";
+import { TILE } from "./constants";
 import type { CatRuntimeState } from "./types";
 
 export interface BubbleElements {
@@ -31,57 +31,6 @@ export function createCatElement(state: CatRuntimeState, zIndex: number): HTMLDi
 }
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-
-export function createDebugSVG(zIndex: number): SVGSVGElement {
-  const svg = document.createElementNS(SVG_NS, "svg");
-  svg.setAttribute("aria-hidden", "true");
-  svg.style.cssText = [
-    "position:fixed",
-    "top:0",
-    "left:0",
-    "width:100vw",
-    "height:100vh",
-    "pointer-events:none",
-    `z-index:${zIndex - 1}`,
-    "display:none",
-  ].join(";");
-
-  const defs = document.createElementNS(SVG_NS, "defs");
-  const pattern = document.createElementNS(SVG_NS, "pattern");
-  pattern.id = "oneko-grid";
-  pattern.setAttribute("width", String(CELL_SIZE));
-  pattern.setAttribute("height", String(CELL_SIZE));
-  pattern.setAttribute("patternUnits", "userSpaceOnUse");
-  const patternRect = document.createElementNS(SVG_NS, "rect");
-  patternRect.setAttribute("width", String(CELL_SIZE));
-  patternRect.setAttribute("height", String(CELL_SIZE));
-  patternRect.setAttribute("fill", "none");
-  patternRect.setAttribute("stroke", debugColor.gridStroke);
-  patternRect.setAttribute("stroke-width", "0.5");
-  pattern.appendChild(patternRect);
-  defs.appendChild(pattern);
-  svg.appendChild(defs);
-
-  const gridBg = document.createElementNS(SVG_NS, "rect");
-  gridBg.setAttribute("width", "100%");
-  gridBg.setAttribute("height", "100%");
-  gridBg.setAttribute("fill", "url(#oneko-grid)");
-  svg.appendChild(gridBg);
-
-  const blockedGroup = document.createElementNS(SVG_NS, "g");
-  blockedGroup.id = "oneko-blocked";
-  svg.appendChild(blockedGroup);
-
-  const obstacleGroup = document.createElementNS(SVG_NS, "g");
-  obstacleGroup.id = "oneko-obstacles";
-  svg.appendChild(obstacleGroup);
-
-  const pathGroup = document.createElementNS(SVG_NS, "g");
-  pathGroup.id = "oneko-path";
-  svg.appendChild(pathGroup);
-
-  return svg;
-}
 
 export function createBubble(zIndex: number): BubbleElements {
   const wrapper = document.createElement("div");
@@ -144,22 +93,4 @@ export function createBubble(zIndex: number): BubbleElements {
   wrapper.appendChild(tailWrap);
 
   return { wrapper, textEl: bubble, tailWrap };
-}
-
-export function createDebugHUD(): HTMLDivElement {
-  const hud = document.createElement("div");
-  hud.setAttribute("aria-hidden", "true");
-  hud.style.cssText = [
-    "pointer-events:none",
-    "font-family:var(--font-mono), monospace",
-    "font-size:11px",
-    "line-height:1.6",
-    "padding:10px 14px",
-    "border-radius:6px",
-    `background-color:${debugColor.panelBg}`,
-    `border:1px solid ${debugColor.panelBorder}`,
-    `color:${debugColor.panelText}`,
-    "width:190px",
-  ].join(";");
-  return hud;
 }
