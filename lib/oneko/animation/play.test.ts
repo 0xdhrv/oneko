@@ -381,11 +381,7 @@ describe("errands", () => {
     expect(cat.state.errand).toMatchObject({ kind: "knock", el: vase });
   });
 
-  // BUG: the knock's hiss is swallowed by the shared 20-tick sound cooldown. Arriving beside the
-  // knockable flips the state from "moving" to "idle", which meows and starts the cooldown; the
-  // paw swipe comes 12 ticks later (KNOCK_STARE_FRAMES), so playSound(deps, "hiss") is skipped.
-  // With meow on, knocking something over is silent in practice.
-  it.fails("hisses as it knocks something over", () => {
+  it("hisses as it knocks something over, even right after meowing", () => {
     const cat = createCatHarness({
       meow: true,
       initialPos: { x: 100, y: 230 },

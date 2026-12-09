@@ -41,9 +41,10 @@ function pickSound(s: CatRuntimeState, event: OnekoSoundEvent): string | undefin
   return `${s.cfg.soundBasePath}/${url.slice(url.lastIndexOf("/") + 1)}`;
 }
 
-export function playSound(deps: CatAnimationDeps, event: OnekoSoundEvent) {
+/** `force` skips the chatter cooldown, for sounds that belong to a deliberate action. */
+export function playSound(deps: CatAnimationDeps, event: OnekoSoundEvent, force = false) {
   const s = deps.stateRef.current;
-  if (!s.cfg.meow || s.soundCooldown > 0) return;
+  if (!s.cfg.meow || (s.soundCooldown > 0 && !force)) return;
   const url = pickSound(s, event);
   if (!url) return;
   const audio = new Audio(url);

@@ -376,7 +376,7 @@ export function createPlay(deps: CatAnimationDeps) {
         if (errand.frames >= KNOCK_STARE_FRAMES) {
           knockOver(errand.el, errand.direction);
           speak(deps, KNOCK_MESSAGES);
-          playSound(deps, "hiss");
+          playSound(deps, "hiss", true);
           endErrand(ERRAND_REST_FRAMES);
         }
         return;
