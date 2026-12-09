@@ -1,5 +1,5 @@
 import { ONEKO_DEFAULTS } from "./defaults";
-import { EMPTY_ZONES } from "./zone-runtime";
+import { EMPTY_ZONES, invalidateZones } from "./zone-runtime";
 import type { OnekoZone } from "./zones";
 import { isOnekoSeason } from "./seasons";
 import { BUBBLE_PLACEMENTS, CHASE_TARGETS, isOneOf } from "./option-values";
@@ -118,7 +118,7 @@ export function applyRuntimeConfig(state: CatRuntimeState, config: CatRuntimeCon
   }
   const definitions = config.zones ?? EMPTY_ZONES;
   if (definitions !== state.zoneState.definitions || cfg.scale !== previous.scale)
-    state.zoneState.collectedFrame = -Infinity;
+    invalidateZones(state);
   state.zoneState.definitions = definitions;
   state.zoneState.chance = bounded(
     config.zoneAttractionChance,

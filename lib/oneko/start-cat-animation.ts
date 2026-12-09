@@ -1,5 +1,6 @@
 import { ONEKO_DEFAULTS } from "./defaults";
-import { refreshZones } from "./zone-runtime";
+import { invalidateZones, refreshZones } from "./zone-runtime";
+import { watchZones } from "./zone-watch";
 import { makePettable, watchPage } from "./animation/attention";
 import { createFrameLoop } from "./animation/frame";
 import { createPlay, restoreKnocked } from "./animation/play";
@@ -9,6 +10,7 @@ import { startAnimationLoop } from "./animation-loop";
 import { OBSTACLE_INTERVAL, PATH_RECALC_INTERVAL, SCROLL_SETTLE_MS } from "./constants";
 import { createBubble, createCatElement } from "./dom";
 import { createKonamiHandler } from "./konami";
+import { invalidateObstacleScan, retainObstacleScan } from "./obstacle-scan";
 import { joinPack, packSize } from "./pack";
 import { createPersistHandler, loadPersistedCatState } from "./persistence";
 import { teardownCatAnimation } from "./teardown";
@@ -110,9 +112,10 @@ export function startCatAnimation({
   // Zones are re-read on the next tick; the page-wide obstacle scan waits until scrolling settles.
   let settle: ReturnType<typeof setTimeout> | undefined;
   const invalidateObstacles = () => {
-    stateRef.current.zoneState.collectedFrame = -Infinity;
+    invalidateZones(stateRef.current);
     clearTimeout(settle);
     settle = setTimeout(() => {
+      invalidateObstacleScan();
       stateRef.current.lastObstacleRefresh = -OBSTACLE_INTERVAL;
       stateRef.current.lastPathRecalcFrame = -PATH_RECALC_INTERVAL;
     }, SCROLL_SETTLE_MS);
@@ -138,6 +141,16 @@ export function startCatAnimation({
   const leavePack = joinPack(stateRef.current);
   const stopWatchingPage = watchPage(deps);
   const stopPetting = pettable ? makePettable(deps) : undefined;
+  const releaseObstacleScan = retainObstacleScan();
+  const stopWatchingZones = watchZones({
+    state: () => stateRef.current,
+    own: [el, bubbleEl],
+    invalidate: () => invalidateZones(stateRef.current),
+  });
+  const stopObservers = () => {
+    stopWatchingZones();
+    releaseObstacleScan();
+  };
   const stopAnimationLoop = startAnimationLoop(stateRef, frame);
 
   return () => {
@@ -162,6 +175,7 @@ export function startCatAnimation({
         persist,
         onVisibilityChange,
         stopAnimationLoop,
+        stopObservers,
       },
     );
     elRef.current = null;

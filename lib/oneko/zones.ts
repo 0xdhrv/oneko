@@ -45,7 +45,11 @@ function zoneElementId(element: Element): number {
   return elementIds.get(element)!;
 }
 
-export function collectZones(zones: readonly OnekoZone[]): ResolvedZone[] {
+/** Resolve zones to viewport rects; every element looked at, shown or not, goes into `elements`. */
+export function collectZones(
+  zones: readonly OnekoZone[],
+  elements: Element[] = [],
+): ResolvedZone[] {
   const result: ResolvedZone[] = [];
   const add = (id: string, type: OnekoZone["type"], rect: ObstacleRect, padding = 0) => {
     if (!isValidRect(rect)) return;
@@ -53,6 +57,7 @@ export function collectZones(zones: readonly OnekoZone[]): ResolvedZone[] {
     result.push({ id, type, rect: expandRect(rect, type === "avoid" ? extra : 0) });
   };
   const addElement = (id: string, type: OnekoZone["type"], element: Element, padding = 0) => {
+    elements.push(element);
     const style = getComputedStyle(element);
     if (style.visibility === "hidden" || style.display === "none") return;
     const { left, top, right, bottom } = element.getBoundingClientRect();

@@ -203,6 +203,10 @@
           "type": "registry:lib"
         },
         {
+          "path": "lib/oneko/obstacle-scan.ts",
+          "type": "registry:lib"
+        },
+        {
           "path": "lib/oneko/option-values.ts",
           "type": "registry:lib"
         },
@@ -274,6 +278,10 @@
         },
         {
           "path": "lib/oneko/zone-runtime.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "lib/oneko/zone-watch.ts",
           "type": "registry:lib"
         },
         {

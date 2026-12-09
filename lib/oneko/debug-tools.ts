@@ -125,6 +125,9 @@ export function createDebugTools(
 
   return {
     attach() {
+      // Marked so the zone watcher ignores the panel's per-tick updates.
+      svg.setAttribute("data-oneko-debug", "");
+      wrapper.setAttribute("data-oneko-debug", "");
       // Ahead of the cat in the body, so the cat paints over the panel at equal z-index.
       const before = deps.el.parentNode === document.body ? deps.el : null;
       document.body.insertBefore(svg, before);

@@ -164,6 +164,30 @@ it("saves current position on hidden/pagehide/unmount and removes listeners and 
   expect(storage.setItem).toHaveBeenCalledTimes(3);
 });
 
+it("disconnects the shared page observers when the last cat stops", () => {
+  const made: FakeObserver[] = [];
+  class FakeObserver {
+    observe = vi.fn();
+    unobserve = vi.fn();
+    disconnect = vi.fn();
+    constructor() {
+      made.push(this);
+    }
+  }
+  for (const name of ["IntersectionObserver", "MutationObserver", "ResizeObserver"])
+    vi.stubGlobal(name, FakeObserver);
+  Object.assign(document, { querySelectorAll: () => [] });
+  const first = startCatAnimation(options(false));
+  const second = startCatAnimation(options(false));
+  // Obstacles: intersections and added nodes. Zones: page mutations and zone resizes.
+  expect(made).toHaveLength(4);
+  first();
+  expect(made.filter((observer) => observer.disconnect.mock.calls.length)).toEqual([]);
+  second();
+  expect(made.every((observer) => observer.disconnect.mock.calls.length === 1)).toBe(true);
+  expect(vi.getTimerCount()).toBe(0);
+});
+
 it("does not access storage when persistence is disabled, including teardown", () => {
   const stop = startCatAnimation(options(false));
   Object.assign(document, { hidden: true });

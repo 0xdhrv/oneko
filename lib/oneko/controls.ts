@@ -1,3 +1,4 @@
+import { wakeAnimationLoop } from "./animation-loop";
 import { dropTreat } from "./treats";
 import type { CatRuntimeState } from "./types";
 
@@ -24,6 +25,7 @@ export interface OnekoControls {
 export function createCatControls(stateRef: { current: CatRuntimeState }): OnekoControls {
   const s = () => stateRef.current;
   const release = () => {
+    wakeAnimationLoop();
     const errand = s().errand;
     if (errand?.kind === "goTo") errand.resolve?.(false);
     s().errand = null;
@@ -51,6 +53,7 @@ export function createCatControls(stateRef: { current: CatRuntimeState }): Oneko
         ? Math.max(1, Math.round(options.duration! / 100))
         : state.cfg.bubbleDisplayFrames;
       state.sayRequest = { text: String(text).slice(0, 280), frames };
+      wakeAnimationLoop();
     },
     sit() {
       release();
@@ -59,6 +62,7 @@ export function createCatControls(stateRef: { current: CatRuntimeState }): Oneko
     follow: release,
     pet() {
       s().petRequest = true;
+      wakeAnimationLoop();
     },
     dropTreat(x, y) {
       const state = s();

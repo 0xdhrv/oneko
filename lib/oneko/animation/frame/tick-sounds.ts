@@ -1,6 +1,7 @@
 import type { CatActivityState, OnekoSoundEvent } from "../../types";
 import { getActivityLabel, playSound } from "../activity";
 import type { CatAnimationDeps } from "../deps";
+import { reachedEvery } from "./tick-prelude";
 
 function soundEvent(state: CatActivityState): OnekoSoundEvent {
   return state.startsWith("scratchWall") ? "scratchWall" : (state as OnekoSoundEvent);
@@ -8,13 +9,13 @@ function soundEvent(state: CatActivityState): OnekoSoundEvent {
 
 function tickAmbientSounds(deps: CatAnimationDeps, currentState: CatActivityState) {
   const s = deps.stateRef.current;
-  const { idleTime, frameCount } = s;
+  const { idleTime } = s;
 
   if (currentState === "idle" && idleTime > 0 && idleTime % 60 === 0) {
     playSound(deps, "idle");
-  } else if (currentState === "sleeping" && frameCount % 100 === 0) {
+  } else if (currentState === "sleeping" && reachedEvery(s, 100)) {
     playSound(deps, "sleeping");
-  } else if (currentState === "moving" && frameCount % 80 === 0) {
+  } else if (currentState === "moving" && reachedEvery(s, 80)) {
     playSound(deps, "moving");
   }
 }
