@@ -6,14 +6,15 @@ import { expect, it } from "vitest";
 import registry from "../../registry.json";
 import generated from "../../public/r/oneko.json";
 import { deriveClassicItem } from "../../scripts/build-registry.mjs";
+import { loaderModule } from "../../scripts/skin-sheets.mjs";
 import { DEFAULT_ONEKO_PLAYGROUND_STATE, SETTING_RANGES } from "./playground-defaults";
 import { createOnekoUsage } from "./usage";
 import { getBundledSkinSource } from "../bundled-skins";
 import { ONEKO_SKINS } from "./skins";
 
 type RegistryItem = typeof generated;
-const SHEET_PATH = "lib/oneko/skin-sheets.json";
-const IDS_PATH = "lib/oneko/skin-ids.json";
+const LOADERS_PATH = "lib/oneko/skin-sheet-loaders.ts";
+const SHEETS_DIR = "lib/oneko/skin-sheets/";
 const variants = ["oneko", "oneko-classic"] as const;
 
 function readItem(name: (typeof variants)[number]): RegistryItem {
@@ -88,34 +89,30 @@ it.each(variants)("%s ships the complete component dependency closure", (name) =
 it.each(variants)("%s publishes current sources and the intended sprite data", (name) => {
   const item = readItem(name);
   expect(item.files.map((file) => file.path).sort()).toEqual(
-    registry.items[0].files.map((file) => file.path).sort(),
+    registry.items[0].files
+      .map((file) => file.path)
+      .filter((path) => name === "oneko" || !path.startsWith(SHEETS_DIR))
+      .sort(),
   );
   for (const file of item.files) {
     const source = readFileSync(resolve(file.path), "utf8");
-    if (name === "oneko-classic" && file.path === SHEET_PATH) {
-      expect(JSON.parse(file.content)).toEqual({
-        classic: JSON.parse(source).classic,
-      });
-    } else if (name === "oneko-classic" && file.path === IDS_PATH) {
-      expect(JSON.parse(file.content)).toEqual(["classic"]);
+    if (name === "oneko-classic" && file.path === LOADERS_PATH) {
+      expect(file.content).toBe(loaderModule([]));
     } else {
       expect(file.content, `Rebuild the registry: ${file.path} is stale`).toBe(source);
     }
   }
 });
 
-it("derives a classic item by replacing only sprite data and skin IDs", () => {
+it("derives a classic item by dropping only the coat sheets and their loaders", () => {
   const classic = deriveClassicItem(generated) as RegistryItem;
   expect(classic.name).toBe("oneko-classic");
   expect(classic.dependencies).toEqual(generated.dependencies);
   expect(classic.registryDependencies).toEqual(generated.registryDependencies);
   for (const file of generated.files) {
-    const counterpart = classic.files.find((entry) => entry.path === file.path)!;
-    expect(counterpart.path).toBe(file.path);
-    expect(counterpart.type).toBe(file.type);
-    if (file.path === SHEET_PATH)
-      expect(Object.keys(JSON.parse(counterpart.content))).toEqual(["classic"]);
-    else if (file.path === IDS_PATH) expect(JSON.parse(counterpart.content)).toEqual(["classic"]);
+    const counterpart = classic.files.find((entry) => entry.path === file.path);
+    if (file.path.startsWith(SHEETS_DIR)) expect(counterpart).toBeUndefined();
+    else if (file.path === LOADERS_PATH) expect(counterpart!.content).toBe(loaderModule([]));
     else expect(counterpart).toEqual(file);
   }
 });

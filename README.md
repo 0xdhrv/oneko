@@ -63,7 +63,7 @@ export function CatLayer() {
 In Next.js App Router, load it with `dynamic(..., { ssr: false })` from a client wrapper. See the
 [installation guide](https://oneko.dhrv.pw/docs#installation).
 
-Named skins load in one chunk the first time one is used. For the classic coat only (plus custom
+Each named skin loads as its own small chunk the first time it is used. For the classic coat only (plus custom
 sprites), install `https://oneko.dhrv.pw/r/oneko-classic.json` instead.
 
 ## Svelte, Vue, and Solid

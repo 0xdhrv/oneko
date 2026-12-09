@@ -71,8 +71,8 @@ Importing any entry during SSR has no DOM side effects. The cat mounts in the br
 
 ## Skins
 
-`ONEKO_SKINS` lists the 24 coats with names and descriptions. The classic coat is inline; the
-others load in one chunk the first time a non-classic coat is used. Pass `spriteSrc` for your own
+`ONEKO_SKINS` lists the 24 coats with names and descriptions. The classic coat is inline; each
+other coat loads as its own small chunk the first time it is used. Pass `spriteSrc` for your own
 256 × 128 sprite sheet.
 
 ## Sounds

@@ -1,9 +1,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { loaderModule } from "./skin-sheets.mjs";
 
-const SHEET_PATH = "lib/oneko/skin-sheets.json";
-const IDS_PATH = "lib/oneko/skin-ids.json";
+const LOADERS_PATH = "lib/oneko/skin-sheet-loaders.ts";
+const SHEETS_DIR = "lib/oneko/skin-sheets/";
 const CLASSIC_DESCRIPTION =
   "Pixel cat for React with the classic coat, custom sprites, keep-out zones, favorite spots, adjustable bubbles, and optional sounds that are off by default.";
 const CLASSIC_DOCS =
@@ -11,33 +12,23 @@ const CLASSIC_DOCS =
 
 /**
  * shadcn builds the full item from registry.json's single canonical file list.
- * This post-step changes sprite data only: every runtime source file remains
- * byte-for-byte identical. The independent catalog filters against sheet keys.
+ * This post-step drops the per-coat sheets and empties their loader map: every other
+ * runtime source file remains byte-for-byte identical. The catalog filters against the loaders.
  */
 export function deriveClassicItem(full) {
-  const sheetFile = full.files.find((file) => file.path === SHEET_PATH);
-  if (!sheetFile) throw new Error(`Registry is missing ${SHEET_PATH}`);
-  const sheets = JSON.parse(sheetFile.content);
-  if (typeof sheets.classic !== "string") throw new Error("Registry has no classic sprite");
+  if (!full.files.some((file) => file.path === LOADERS_PATH))
+    throw new Error(`Registry is missing ${LOADERS_PATH}`);
   return {
     ...full,
     name: "oneko-classic",
     title: "Oneko Classic",
     description: CLASSIC_DESCRIPTION,
     docs: CLASSIC_DOCS,
-    files: full.files.map((file) => {
-      if (file.path === SHEET_PATH)
-        return {
-          ...file,
-          content: `${JSON.stringify({ classic: sheets.classic }, null, 2)}\n`,
-        };
-      if (file.path === IDS_PATH)
-        return {
-          ...file,
-          content: `${JSON.stringify(["classic"], null, 2)}\n`,
-        };
-      return { ...file };
-    }),
+    files: full.files
+      .filter((file) => !file.path.startsWith(SHEETS_DIR))
+      .map((file) =>
+        file.path === LOADERS_PATH ? { ...file, content: loaderModule([]) } : { ...file },
+      ),
   };
 }
 

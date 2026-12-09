@@ -6,7 +6,7 @@
 // concept: the concept is quantized to a small palette, reduced to sprite resolution, aligned to
 // Classic cell by cell, and sampled for each fur pixel.
 //
-//   node scripts/prepare-generated-skins.mjs            rebuild runtime PNGs and the catalog
+//   node scripts/prepare-generated-skins.mjs            rebuild runtime PNGs and the bundled sheets
 //   node scripts/prepare-generated-skins.mjs --out DIR  write PNGs to DIR only (preview)
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -68,13 +68,7 @@ for (const [id, options] of Object.entries(variants)) {
   }
 }
 
-if (!previewDir) {
-  await writeSkinSheets(sheets);
-  await writeFile(
-    new URL("lib/oneko/skin-ids.json", root),
-    `${JSON.stringify(Object.keys(sheets), null, 2)}\n`,
-  );
-}
+if (!previewDir) await writeSkinSheets(sheets);
 
 async function decode(buffer) {
   const { data, info } = await sharp(buffer)

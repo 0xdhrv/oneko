@@ -1,17 +1,19 @@
-import { describe, expect, it } from "vitest";
+import { readdirSync, readFileSync } from "node:fs";
+import { describe, expect, it, vi } from "vitest";
 import sharp from "sharp";
 import { defaultSpriteSets, TILE } from "./constants";
 import { getBundledSkinSource } from "../bundled-skins";
 import { getSkinSource, isOnekoSkin, loadSkinSource, ONEKO_SKINS, type OnekoSkin } from "./skins";
-import sheets from "./skin-sheets.json";
 import classicSheet from "./skin-classic.json";
-import skinIds from "./skin-ids.json";
+import { SKIN_SHEET_LOADERS } from "./skin-sheet-loaders";
 import { SKIN_CATALOG } from "./skin-catalog";
-import { optimizeSheet } from "../../scripts/skin-sheets.mjs";
+import { loaderModule, optimizeSheet } from "../../scripts/skin-sheets.mjs";
+
+const sheetFiles = readdirSync("lib/oneko/skin-sheets").map((file) => file.replace(/\.json$/, ""));
 
 describe("bundled cat skins", () => {
   it("exposes exactly the bundled sheet IDs, without duplicate or missing catalog entries", () => {
-    expect(ONEKO_SKINS.map(({ id }) => id).sort()).toEqual(Object.keys(sheets).sort());
+    expect(ONEKO_SKINS.map(({ id }) => id).sort()).toEqual(["classic", ...sheetFiles].sort());
     expect(new Set(SKIN_CATALOG.map(({ id }) => id)).size).toBe(SKIN_CATALOG.length);
   });
   it.each(ONEKO_SKINS)(
@@ -44,17 +46,44 @@ describe("bundled cat skins", () => {
   });
   it("falls back to the classic cat for unknown skin IDs", async () => {
     expect(isOnekoSkin("__proto__")).toBe(false);
-    expect(getSkinSource("unknown" as OnekoSkin)).toBe(sheets.classic);
-    expect(await loadSkinSource("unknown" as OnekoSkin)).toBe(sheets.classic);
+    expect(getSkinSource("unknown" as OnekoSkin)).toBe(classicSheet.classic);
+    expect(await loadSkinSource("unknown" as OnekoSkin)).toBe(classicSheet.classic);
   });
-  it("keeps the inline classic sheet and skin IDs in sync with the bundled sheets", () => {
-    expect(classicSheet).toEqual({ classic: sheets.classic });
-    expect(skinIds).toEqual(Object.keys(sheets));
+  it("generates one loader per bundled sheet file", () => {
+    expect(Object.keys(SKIN_SHEET_LOADERS).sort()).toEqual(sheetFiles.sort());
+    expect(readFileSync("lib/oneko/skin-sheet-loaders.ts", "utf8")).toBe(
+      loaderModule(sheetFiles.sort()),
+    );
   });
-  it("has classic ready immediately and loads other skins on demand", async () => {
-    expect(getSkinSource("classic")).toBe(sheets.classic);
+  it("has classic ready immediately and loads only the requested coat", async () => {
+    expect(getSkinSource("classic")).toBe(classicSheet.classic);
     expect(getSkinSource("calico")).toBeUndefined();
-    expect(await loadSkinSource("calico")).toBe(sheets.calico);
-    expect(getSkinSource("calico")).toBe(sheets.calico);
+    const [first, second] = await Promise.all([loadSkinSource("calico"), loadSkinSource("calico")]);
+    expect(first).toBe(getBundledSkinSource("calico"));
+    expect(second).toBe(first);
+    expect(getSkinSource("calico")).toBe(first);
+    expect(getSkinSource("tora")).toBeUndefined();
+  });
+  it("retries a coat whose chunk failed to load", async () => {
+    vi.resetModules();
+    let attempts = 0;
+    vi.doMock("./skin-sheet-loaders", () => ({
+      SKIN_SHEET_LOADERS: {
+        calico: async () => {
+          if (attempts++ === 0) throw new Error("offline");
+          return { default: "data:image/png;base64,calico" };
+        },
+      },
+    }));
+    try {
+      const skins = await import("./skins");
+      await expect(skins.loadSkinSource("calico")).rejects.toThrow("offline");
+      expect(skins.getSkinSource("calico")).toBeUndefined();
+      await expect(skins.loadSkinSource("calico")).resolves.toBe("data:image/png;base64,calico");
+      expect(attempts).toBe(2);
+    } finally {
+      vi.doUnmock("./skin-sheet-loaders");
+      vi.resetModules();
+    }
   });
 });

@@ -1,7 +1,10 @@
-import sheets from "./oneko/skin-sheets.json";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import classicSheet from "./oneko/skin-classic.json";
 import { isOnekoSkin, type OnekoSkin } from "./oneko/skins";
 
-/** Every sheet as a data URL, for tests. Pages use skinImageURL so they don't bundle the sheets. */
+/** A coat's sheet as a data URL, read synchronously from the repository for tests. */
 export function getBundledSkinSource(skin: OnekoSkin = "classic"): string {
-  return sheets[isOnekoSkin(skin) ? skin : "classic"];
+  if (!isOnekoSkin(skin) || skin === "classic") return classicSheet.classic;
+  return JSON.parse(readFileSync(resolve("lib/oneko/skin-sheets", `${skin}.json`), "utf8"));
 }

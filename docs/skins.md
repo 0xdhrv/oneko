@@ -27,14 +27,17 @@ Changing `skin` swaps the coat in place without resetting the cat's position or 
 skin IDs fall back to `classic`. `hueRotate` remains available for tinting; selecting a coat in the
 playground clears the tint to show the original art.
 
-`lib/oneko/skins.ts` is the typed catalog. `lib/oneko/skin-sheets.json` contains the bundled PNG bytes
-as data URLs, so the component and its previews work without third-party image requests. Sites with
-a Content Security Policy should allow `data:` in `img-src`. The 12 original sheets keep their original
-pixels; `node scripts/skin-sheets.mjs` stores every sheet as the smallest PNG that decodes to the same
-RGBA bytes.
+`lib/oneko/skins.ts` is the typed catalog. The classic sheet is inline in `lib/oneko/skin-classic.json`;
+every other coat is a PNG data URL in its own `lib/oneko/skin-sheets/<id>.json`, which loads as a
+separate chunk the first time that coat is shown. The component and its previews work without
+third-party image requests. Sites with a Content Security Policy should allow `data:` in `img-src`.
+The 12 original sheets keep their original pixels; `node scripts/skin-sheets.mjs` stores every sheet
+as the smallest PNG that decodes to the same RGBA bytes.
 
-To add a coat, preserve the original file and attribution, add its data URL and catalog entry, run
-`node scripts/skin-sheets.mjs`, then run `pnpm test` and `pnpm run registry:build`. The skin tests decode every sheet and check that every
+To add a coat, preserve the original file and attribution, save its data URL as a JSON string in
+`lib/oneko/skin-sheets/<id>.json`, add its entry to `lib/oneko/skin-catalog.ts`, and run
+`node scripts/skin-sheets.mjs` to recompress it and regenerate `lib/oneko/skin-sheet-loaders.ts`.
+Then run `pnpm test` and `pnpm run registry:build`. The skin tests decode every sheet and check that every
 animation frame contains visible pixels.
 
 ## Your own sprite sheet
@@ -58,6 +61,6 @@ pixel and takes only its colors and markings from the generated concept.
 
 Source artwork and prompts live in `output/skins/`. Run
 `node scripts/prepare-generated-skins.mjs` to rebuild the 256 × 128 PNGs from those concepts
-and embed them in the catalog. Then run
+and write them to `lib/oneko/skin-sheets/`. Then run
 `pnpm run registry:build`. Every variant is available in the studio and exported
 React examples through its skin ID.

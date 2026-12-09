@@ -235,19 +235,129 @@
           "type": "registry:lib"
         },
         {
-          "path": "lib/oneko/skin-sheets.json",
-          "type": "registry:lib",
-          "target": "lib/oneko/skin-sheets.json"
-        },
-        {
           "path": "lib/oneko/skin-classic.json",
           "type": "registry:lib",
           "target": "lib/oneko/skin-classic.json"
         },
         {
-          "path": "lib/oneko/skin-ids.json",
+          "path": "lib/oneko/skin-sheet-loaders.ts",
           "type": "registry:lib",
-          "target": "lib/oneko/skin-ids.json"
+          "target": "lib/oneko/skin-sheet-loaders.ts"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/black.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/black.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/blue-frost.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/blue-frost.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/calico.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/calico.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/catppuccin.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/catppuccin.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/ghost.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/ghost.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/ginger.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/ginger.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/gray.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/gray.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/honey.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/honey.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/lavender.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/lavender.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/maia.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/maia.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/midnight-blue.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/midnight-blue.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/mint.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/mint.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/mocha.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/mocha.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/peach.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/peach.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/sage.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/sage.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/siamese.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/siamese.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/silver.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/silver.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/spirit.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/spirit.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/strawberry-milk.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/strawberry-milk.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/tora.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/tora.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/tuxedo.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/tuxedo.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/valentine.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/valentine.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/vaporwave.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/vaporwave.json"
         },
         {
           "path": "lib/oneko/skin-catalog.ts",
@@ -516,19 +626,129 @@
           "type": "registry:lib"
         },
         {
-          "path": "lib/oneko/skin-sheets.json",
-          "type": "registry:lib",
-          "target": "lib/oneko/skin-sheets.json"
-        },
-        {
           "path": "lib/oneko/skin-classic.json",
           "type": "registry:lib",
           "target": "lib/oneko/skin-classic.json"
         },
         {
-          "path": "lib/oneko/skin-ids.json",
+          "path": "lib/oneko/skin-sheet-loaders.ts",
           "type": "registry:lib",
-          "target": "lib/oneko/skin-ids.json"
+          "target": "lib/oneko/skin-sheet-loaders.ts"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/black.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/black.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/blue-frost.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/blue-frost.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/calico.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/calico.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/catppuccin.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/catppuccin.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/ghost.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/ghost.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/ginger.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/ginger.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/gray.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/gray.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/honey.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/honey.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/lavender.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/lavender.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/maia.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/maia.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/midnight-blue.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/midnight-blue.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/mint.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/mint.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/mocha.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/mocha.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/peach.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/peach.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/sage.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/sage.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/siamese.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/siamese.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/silver.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/silver.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/spirit.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/spirit.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/strawberry-milk.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/strawberry-milk.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/tora.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/tora.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/tuxedo.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/tuxedo.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/valentine.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/valentine.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/vaporwave.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/vaporwave.json"
         },
         {
           "path": "lib/oneko/skin-catalog.ts",
