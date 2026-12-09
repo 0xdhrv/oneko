@@ -194,8 +194,8 @@ async function zlib(bytes: Uint8Array): Promise<Uint8Array> {
 }
 
 /**
- * A palette PNG. Canvas exports are always 32-bit, roughly three times larger for this art,
- * which matters when the sheet travels inside a share link.
+ * A palette PNG at the smallest bit depth its colors allow. Canvas exports are always 32-bit,
+ * roughly three times larger for this art, which matters when the sheet travels inside a share link.
  */
 export async function encodeSheet(sheet: Uint8ClampedArray): Promise<string> {
   const palette = new Map<Color, number>();
@@ -204,14 +204,24 @@ export async function encodeSheet(sheet: Uint8ClampedArray): Promise<string> {
     if (!palette.has(color) && palette.size <= 256) palette.set(color, palette.size);
   }
   const indexed = palette.size <= 256;
-  const stride = SHEET_WIDTH * (indexed ? 1 : 4) + 1;
+  const depth = !indexed
+    ? 8
+    : palette.size <= 2
+      ? 1
+      : palette.size <= 4
+        ? 2
+        : palette.size <= 16
+          ? 4
+          : 8;
+  const stride = (indexed ? Math.ceil((SHEET_WIDTH * depth) / 8) : SHEET_WIDTH * 4) + 1;
   const scanlines = new Uint8Array(stride * SHEET_HEIGHT);
   for (let y = 0; y < SHEET_HEIGHT; y++)
     for (let x = 0; x < SHEET_WIDTH; x++) {
       const offset = offsetOf(x, y);
       if (indexed) {
         const color = sheet[offset + 3] ? readColor(sheet, offset) : 0;
-        scanlines[y * stride + 1 + x] = palette.get(color)!;
+        const bit = x * depth;
+        scanlines[y * stride + 1 + (bit >> 3)] |= palette.get(color)! << (8 - depth - (bit & 7));
       } else {
         scanlines.set(sheet.subarray(offset, offset + 4), y * stride + 1 + x * 4);
       }
@@ -221,21 +231,21 @@ export async function encodeSheet(sheet: Uint8ClampedArray): Promise<string> {
   const view = new DataView(header.buffer);
   view.setUint32(0, SHEET_WIDTH);
   view.setUint32(4, SHEET_HEIGHT);
-  header[8] = 8;
+  header[8] = depth;
   header[9] = indexed ? 3 : 6;
   const chunks = [pngChunk("IHDR", header)];
   if (indexed) {
     const colors = [...palette.keys()];
+    const alphas = colors.map((color) => color & 255);
+    // tRNS can stop at the last translucent entry; the rest are opaque.
+    const translucent = alphas.findLastIndex((alpha) => alpha !== 255) + 1;
     chunks.push(
       pngChunk(
         "PLTE",
         Uint8Array.from(colors.flatMap((c) => [c >>> 24, (c >>> 16) & 255, (c >>> 8) & 255])),
       ),
-      pngChunk(
-        "tRNS",
-        Uint8Array.from(colors, (color) => color & 255),
-      ),
     );
+    if (translucent) chunks.push(pngChunk("tRNS", Uint8Array.from(alphas.slice(0, translucent))));
   }
   chunks.push(pngChunk("IDAT", await zlib(scanlines)), pngChunk("IEND", new Uint8Array()));
 
