@@ -48,6 +48,13 @@ the code is yours to change.
 npx shadcn@latest add https://oneko.dhrv.pw/r/oneko.json
 ```
 
+That brings the classic coat. For the other 23, install `oneko-skins`, which adds `oneko` too if it
+is missing:
+
+```bash
+npx shadcn@latest add https://oneko.dhrv.pw/r/oneko-skins.json
+```
+
 Render one `Oneko` from a client component. It mounts itself on `document.body`.
 
 ```tsx
@@ -63,8 +70,10 @@ export function CatLayer() {
 In Next.js App Router, load it with `dynamic(..., { ssr: false })` from a client wrapper. See the
 [installation guide](https://oneko.dhrv.pw/docs#installation).
 
-Named skins load in one chunk the first time one is used. For the classic coat only (plus custom
-sprites), install `https://oneko.dhrv.pw/r/oneko-classic.json` instead.
+With `oneko-skins`, each coat loads as its own small chunk the first time it is used. It replaces
+`lib/oneko/skin-sheet-loaders.ts` from `oneko`, so allow that overwrite if asked, and rerun it (not
+`oneko.json` alone) to update. The older `oneko-classic.json` URL still works and installs the same
+files as `oneko.json`.
 
 ## Svelte, Vue, and Solid
 

@@ -34,7 +34,7 @@ const sprites = {
   ],
 };
 
-const sheet = JSON.parse(readFileSync("lib/oneko/skin-sheets.json", "utf8")).classic;
+const sheet = JSON.parse(readFileSync("lib/oneko/skin-classic.json", "utf8")).classic;
 
 const frames = [];
 let x = 8;

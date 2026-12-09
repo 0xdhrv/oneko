@@ -172,9 +172,12 @@ chat apps cut them short; send the file there.
 The Draw tab edits all 32 frames of a sheet pixel by pixel, and the Sounds tab replaces any moment
 with a clip you upload or record, trimmed to 2 seconds and stored as 8-bit audio.
 
-The original `/r/oneko.json` installs all 24 coats. `/r/oneko-classic.json` installs the same
-component and engine with only classic embedded. Custom `spriteSrc` works with both; other named
-skins require the full version. Both install to the same paths, so choose one version per project.
+`/r/oneko.json` installs the component and engine with only the classic coat embedded.
+`/r/oneko-skins.json` adds the other 23 coats, each loaded as its own chunk on first use, and
+installs `oneko` first if it is missing. It replaces `lib/oneko/skin-sheet-loaders.ts`, so allow
+that overwrite, and rerun it rather than `/r/oneko.json` alone when updating. Custom `spriteSrc`
+works either way. `/r/oneko-classic.json`, the former classic-only URL, installs the same files as
+`/r/oneko.json`.
 
 ## Keep-out zones and favorite spots
 

@@ -62,17 +62,6 @@ for (const file of readdirSync(types, { recursive: true })) {
   writeFileSync(path, source);
 }
 
-// TypeScript's skin unions reference the JSON modules. Type-only shapes avoid duplicating sprites.
-for (const name of ["skin-sheets", "skin-classic"]) {
-  const sheets = JSON.parse(readFileSync(resolve(root, `lib/oneko/${name}.json`), "utf8"));
-  writeFileSync(
-    resolve(types, `lib/oneko/${name}.json.d.ts`),
-    `declare const sheets: {\n${Object.keys(sheets)
-      .map((key) => `  ${JSON.stringify(key)}: string;`)
-      .join("\n")}\n};\nexport = sheets;\n`,
-  );
-}
-
 mkdirSync(resolve(outDir, "svelte"), { recursive: true });
 writeFileSync(
   resolve(outDir, "svelte/Oneko.svelte"),

@@ -1,8 +1,8 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { readSkinSheets } from "./skin-sheets.mjs";
 
 // The studio shows coats as plain images, so the page doesn't carry every sheet inline.
-const sheets = JSON.parse(readFileSync("lib/oneko/skin-sheets.json", "utf8"));
+const sheets = await readSkinSheets();
 mkdirSync("public/skins", { recursive: true });
-for (const [id, source] of Object.entries(sheets))
-  writeFileSync(`public/skins/${id}.png`, Buffer.from(source.split(",")[1], "base64"));
+for (const [id, png] of Object.entries(sheets)) writeFileSync(`public/skins/${id}.png`, png);
 console.log(`Wrote ${Object.keys(sheets).length} sheets to public/skins`);
