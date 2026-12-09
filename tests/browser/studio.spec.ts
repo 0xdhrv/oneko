@@ -272,7 +272,7 @@ test("drawing dresses the cat live, undoes, and survives a trip through a coat",
   expect(drawn).toMatch(/^data:image\/png;base64,/);
   await expect
     .poll(() => page.locator("#oneko-react").evaluate((el) => el.style.backgroundImage))
-    .toContain(drawn.slice(0, 80));
+    .toContain(drawn);
 
   // A fast drag still paints every cell between pointer events.
   const topRow = await page.getByRole("application").evaluate((el) => {
@@ -295,7 +295,8 @@ test("drawing dresses the cat live, undoes, and survives a trip through a coat",
   await page.getByRole("tab", { name: "Draw" }).click();
   await page.getByRole("button", { name: "Bring back your drawing" }).click();
   await expect.poll(async () => (await saved(page)).spriteSrc).toBe(drawn);
-  expect(before).not.toContain(drawn.slice(0, 80));
+  // Packed sheets share their header and palette start, so compare whole data URLs.
+  expect(before).not.toContain(drawn);
 
   // A new drawing on another coat keeps the first one within reach.
   await page.getByRole("tab", { name: "Appearance" }).click();
