@@ -1,11 +1,10 @@
-import { debugColor } from "../constants";
 import type { CatRuntimeState } from "../types";
 import { appendBubbleSection } from "./bubble";
 import { appendForceStateSection } from "./force-state";
 import { appendPlaybackSection } from "./playback";
 import { appendPositionSection } from "./position";
 import { appendSpeedSection } from "./speed";
-import { BASE_STYLE } from "./ui";
+import { BASE_STYLE, debugColor } from "./ui";
 
 export interface DebugControlsParams {
   stateRef: { current: CatRuntimeState };

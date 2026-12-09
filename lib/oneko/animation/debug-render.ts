@@ -1,19 +1,20 @@
-import { CELL_SIZE, debugColor } from "../constants";
+import { CELL_SIZE } from "../constants";
+import { debugColor } from "../debug-controls/ui";
 import type { ObstacleRect, PathPoint } from "../types";
 import { getActivityLabel, getBubbleStatus } from "./activity";
 import type { CatAnimationDeps } from "./deps";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-function clearSVGGroup(deps: CatAnimationDeps, id: string) {
-  const group = deps.debugSVG.querySelector(`#${id}`);
+function clearSVGGroup(svg: SVGSVGElement, id: string) {
+  const group = svg.querySelector(`#${id}`);
   if (group) {
     group.innerHTML = "";
   }
 }
 
-function updateBlockedCells(deps: CatAnimationDeps, grid: Uint8Array, cols: number, rows: number) {
-  const group = deps.debugSVG.querySelector("#oneko-blocked");
+function updateBlockedCells(svg: SVGSVGElement, grid: Uint8Array, cols: number, rows: number) {
+  const group = svg.querySelector("#oneko-blocked");
   if (!group) {
     return;
   }
@@ -35,8 +36,8 @@ function updateBlockedCells(deps: CatAnimationDeps, grid: Uint8Array, cols: numb
   }
 }
 
-function updateObstacleOutlines(deps: CatAnimationDeps, rects: ObstacleRect[]) {
-  const group = deps.debugSVG.querySelector("#oneko-obstacles");
+function updateObstacleOutlines(svg: SVGSVGElement, rects: ObstacleRect[]) {
+  const group = svg.querySelector("#oneko-obstacles");
   if (!group) {
     return;
   }
@@ -55,8 +56,8 @@ function updateObstacleOutlines(deps: CatAnimationDeps, rects: ObstacleRect[]) {
   }
 }
 
-function updateDebugPath(deps: CatAnimationDeps, path: PathPoint[], catX: number, catY: number) {
-  const group = deps.debugSVG.querySelector("#oneko-path");
+function updateDebugPath(svg: SVGSVGElement, path: PathPoint[], catX: number, catY: number) {
+  const group = svg.querySelector("#oneko-path");
   if (!group) {
     return;
   }
@@ -84,7 +85,7 @@ function updateDebugPath(deps: CatAnimationDeps, path: PathPoint[], catX: number
   }
 }
 
-function updateDebugHUD(deps: CatAnimationDeps) {
+function updateDebugHUD(deps: CatAnimationDeps, hud: HTMLDivElement) {
   const s = deps.stateRef.current;
   const activity = getActivityLabel(deps);
   const stateColor = s.freerunMode ? debugColor.danger : debugColor.accent;
@@ -99,7 +100,7 @@ function updateDebugHUD(deps: CatAnimationDeps) {
   const speed = Math.hypot(s.nekoVelX, s.nekoVelY);
   const distToMouse = Math.hypot(s.mousePosX - s.nekoPosX, s.mousePosY - s.nekoPosY);
 
-  deps.debugHUD.innerHTML = `<table style="border-collapse:collapse;width:100%">${[
+  hud.innerHTML = `<table style="border-collapse:collapse;width:100%">${[
     row("state", activity, stateColor),
     row("pos", `${Math.round(s.nekoPosX)}, ${Math.round(s.nekoPosY)}`),
     row("vel", `${s.nekoVelX.toFixed(1)}, ${s.nekoVelY.toFixed(1)}`),
@@ -117,29 +118,26 @@ function updateDebugHUD(deps: CatAnimationDeps) {
   ].join("")}</table>`;
 }
 
-export function createDebugRenderer(deps: CatAnimationDeps) {
+/** Redraws the grid, obstacles, path, and HUD for the current frame. */
+export function createDebugRenderer(
+  deps: CatAnimationDeps,
+  svg: SVGSVGElement,
+  hud: HTMLDivElement,
+): () => void {
   let lastBlockedGrid: Uint8Array | null = null;
 
-  const renderDebug = () => {
+  return () => {
     const s = deps.stateRef.current;
     if (s.grid !== lastBlockedGrid) {
       lastBlockedGrid = s.grid;
       if (s.grid) {
-        updateBlockedCells(deps, s.grid, s.gridCols, s.gridRows);
+        updateBlockedCells(svg, s.grid, s.gridCols, s.gridRows);
       } else {
-        clearSVGGroup(deps, "oneko-blocked");
+        clearSVGGroup(svg, "oneko-blocked");
       }
-      updateObstacleOutlines(deps, s.obstacleRects);
+      updateObstacleOutlines(svg, s.obstacleRects);
     }
-    updateDebugPath(deps, s.currentPath, s.nekoPosX, s.nekoPosY);
-    updateDebugHUD(deps);
+    updateDebugPath(svg, s.currentPath, s.nekoPosX, s.nekoPosY);
+    updateDebugHUD(deps, hud);
   };
-
-  const maybeRenderDebug = () => {
-    if (deps.stateRef.current.debugMode) {
-      renderDebug();
-    }
-  };
-
-  return { renderDebug, maybeRenderDebug };
 }

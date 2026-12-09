@@ -1,6 +1,6 @@
-import { debugColor, TILE } from "../constants";
+import { TILE } from "../constants";
 import type { CatRuntimeState } from "../types";
-import { makeBtn, makeRow, sectionLabel } from "./ui";
+import { debugColor, makeBtn, makeRow, sectionLabel } from "./ui";
 
 function syncCatElementPosition(el: HTMLDivElement, s: CatRuntimeState) {
   el.style.left = `${s.nekoPosX - TILE / 2}px`;

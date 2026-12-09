@@ -175,6 +175,10 @@
           "type": "registry:lib"
         },
         {
+          "path": "lib/oneko/debug-tools.ts",
+          "type": "registry:lib"
+        },
+        {
           "path": "lib/oneko/dom.ts",
           "type": "registry:lib"
         },

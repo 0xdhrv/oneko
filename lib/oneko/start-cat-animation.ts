@@ -1,20 +1,13 @@
 import { ONEKO_DEFAULTS } from "./defaults";
 import { refreshZones } from "./zone-runtime";
-import { hideBubble, showBubble } from "./animation/bubbles";
 import { makePettable, watchPage } from "./animation/attention";
 import { createFrameLoop } from "./animation/frame";
 import { createPlay, restoreKnocked } from "./animation/play";
 import { clearTreats } from "./treats";
 import { createMouseMoveHandler } from "./animation/mouse";
 import { startAnimationLoop } from "./animation-loop";
-import {
-  BUBBLE_DISPLAY_FRAMES,
-  OBSTACLE_INTERVAL,
-  PATH_RECALC_INTERVAL,
-  SCROLL_SETTLE_MS,
-} from "./constants";
-import { createDebugControls } from "./debug-controls/index";
-import { createBubble, createCatElement, createDebugHUD, createDebugSVG } from "./dom";
+import { OBSTACLE_INTERVAL, PATH_RECALC_INTERVAL, SCROLL_SETTLE_MS } from "./constants";
+import { createBubble, createCatElement } from "./dom";
 import { createKonamiHandler } from "./konami";
 import { joinPack, packSize } from "./pack";
 import { createPersistHandler, loadPersistedCatState } from "./persistence";
@@ -57,28 +50,6 @@ export function laserActive(options: {
   return options.laserPointer && options.followCursor && !options.paused;
 }
 
-function createDebugWrapper(
-  zIndex: number,
-  debugHUD: HTMLDivElement,
-  debugControls: HTMLDivElement,
-) {
-  const debugWrapper = document.createElement("div");
-  debugWrapper.setAttribute("aria-hidden", "true");
-  debugWrapper.style.cssText = [
-    "position:fixed",
-    "top:10px",
-    "left:10px",
-    `z-index:${zIndex}`,
-    "display:none",
-    "flex-direction:column",
-    "gap:6px",
-    "pointer-events:none",
-  ].join(";");
-  debugWrapper.appendChild(debugHUD);
-  debugWrapper.appendChild(debugControls);
-  return debugWrapper;
-}
-
 export function startCatAnimation({
   stateRef,
   elRef,
@@ -96,8 +67,6 @@ export function startCatAnimation({
   stateRef.current.affectionKey = `${storageKey}:affection`;
   const el = createCatElement(stateRef.current, zIndex);
   elRef.current = el;
-  const debugSVG = createDebugSVG(zIndex);
-  const debugHUD = createDebugHUD();
   const { wrapper: bubbleEl, textEl: bubbleTextEl, tailWrap: bubbleTail } = createBubble(zIndex);
 
   const deps = {
@@ -106,8 +75,6 @@ export function startCatAnimation({
     bubbleEl,
     bubbleTextEl,
     bubbleTail,
-    debugSVG,
-    debugHUD,
     lastStateRef,
     onStateChangeRef,
     liveStateRef,
@@ -115,17 +82,6 @@ export function startCatAnimation({
 
   const play = createPlay(deps);
   const frame = createFrameLoop(deps, play);
-  const debugControls = createDebugControls({
-    stateRef,
-    el,
-    bubbleEl,
-    bubbleTextEl,
-    frame,
-    showBubble: () => showBubble(deps, { forced: true }),
-    hideBubble: () => hideBubble(deps),
-    bubbleDisplayFrames: BUBBLE_DISPLAY_FRAMES,
-  });
-  const debugWrapper = createDebugWrapper(zIndex, debugHUD, debugControls);
 
   if (persistPosition) {
     loadPersistedCatState(stateRef, el, storageKey);
@@ -133,8 +89,6 @@ export function startCatAnimation({
 
   refreshZones(deps);
 
-  document.body.appendChild(debugSVG);
-  document.body.appendChild(debugWrapper);
   document.body.appendChild(el);
   document.body.appendChild(bubbleEl);
 
@@ -175,7 +129,10 @@ export function startCatAnimation({
     window.addEventListener("pagehide", persist);
   }
 
-  const onKeyDown = createKonamiHandler(stateRef, debugSVG, debugWrapper);
+  const debug = createKonamiHandler(stateRef, () =>
+    import("./debug-tools").then(({ createDebugTools }) => createDebugTools(deps, frame, zIndex)),
+  );
+  const onKeyDown = debug.onKeyDown;
   document.addEventListener("keydown", onKeyDown);
 
   const leavePack = joinPack(stateRef.current);
@@ -194,8 +151,9 @@ export function startCatAnimation({
     }
     persist?.();
     clearTimeout(settle);
+    debug.dispose();
     teardownCatAnimation(
-      { el, debugSVG, debugWrapper, bubbleEl },
+      { el, bubbleEl },
       {
         onMouseMove,
         onPointerDown,

@@ -1,4 +1,18 @@
-import { debugColor } from "../constants";
+export const debugColor = {
+  panelBg: "color-mix(in srgb, var(--background) 88%, transparent)",
+  panelBorder: "color-mix(in srgb, var(--border) 70%, transparent)",
+  panelText: "var(--foreground)",
+  panelSubtle: "var(--muted-foreground)",
+  controlBg: "color-mix(in srgb, var(--muted) 72%, transparent)",
+  controlBorder: "var(--border)",
+  accent: "var(--ring)",
+  accentStrong: "var(--primary)",
+  danger: "var(--destructive)",
+  dangerSoft: "color-mix(in srgb, var(--destructive) 30%, transparent)",
+  trail: "color-mix(in srgb, var(--ring) 60%, transparent)",
+  trailDot: "color-mix(in srgb, var(--ring) 76%, transparent)",
+  gridStroke: "color-mix(in srgb, var(--muted-foreground) 18%, transparent)",
+};
 
 export const BASE_STYLE = [
   "font-family:var(--font-mono), monospace",

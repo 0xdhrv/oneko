@@ -1,6 +1,5 @@
 import { refreshZones, updateZoneTarget } from "../zone-runtime";
 import { tickAttention } from "./attention";
-import { createDebugRenderer } from "./debug-render";
 import type { CatAnimationDeps } from "./deps";
 import type { CatPlay } from "./play";
 import { updateBubble } from "./bubbles";
@@ -10,8 +9,6 @@ import { tickPrelude } from "./frame/tick-prelude";
 import { tickSounds } from "./frame/tick-sounds";
 
 export function createFrameLoop(deps: CatAnimationDeps, play?: CatPlay) {
-  const { maybeRenderDebug } = createDebugRenderer(deps);
-
   const frame = () => {
     const s = deps.stateRef.current;
     if (s.cfg.paused) return;
@@ -27,7 +24,7 @@ export function createFrameLoop(deps: CatAnimationDeps, play?: CatPlay) {
       tickMovement(deps, dist);
       play?.tickErrand();
     }
-    maybeRenderDebug();
+    if (s.debugMode) deps.renderDebug?.();
     const currentState = tickSounds(deps);
     tickLiveState(deps, dist, currentState);
   };
