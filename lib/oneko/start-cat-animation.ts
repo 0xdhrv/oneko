@@ -16,7 +16,7 @@ import {
 import { createDebugControls } from "./debug-controls/index";
 import { createBubble, createCatElement, createDebugHUD, createDebugSVG } from "./dom";
 import { createKonamiHandler } from "./konami";
-import { invalidateObstacleScan } from "./obstacle-scan";
+import { invalidateObstacleScan, retainObstacleScan } from "./obstacle-scan";
 import { joinPack, packSize } from "./pack";
 import { createPersistHandler, loadPersistedCatState } from "./persistence";
 import { teardownCatAnimation } from "./teardown";
@@ -185,6 +185,7 @@ export function startCatAnimation({
   const leavePack = joinPack(stateRef.current);
   const stopWatchingPage = watchPage(deps);
   const stopPetting = pettable ? makePettable(deps) : undefined;
+  const stopObservers = retainObstacleScan();
   const stopAnimationLoop = startAnimationLoop(stateRef, frame);
 
   return () => {
@@ -208,6 +209,7 @@ export function startCatAnimation({
         persist,
         onVisibilityChange,
         stopAnimationLoop,
+        stopObservers,
       },
     );
     elRef.current = null;

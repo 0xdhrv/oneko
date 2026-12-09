@@ -4,7 +4,7 @@ import type { CatAnimationDeps } from "./animation/deps";
 import { refreshGridIfNeeded } from "./animation/grid";
 import { OBSTACLE_INTERVAL } from "./constants";
 import { createInitialCatState } from "./initial-state";
-import { invalidateObstacleScan } from "./obstacle-scan";
+import { invalidateObstacleScan, retainObstacleScan, sharedObstacles } from "./obstacle-scan";
 import { DEFAULT_ONEKO_PLAYGROUND_STATE } from "./playground-defaults";
 
 const box = (left: number, top: number) => ({
@@ -89,6 +89,83 @@ it("measures the page once per refresh window for the whole pack", () => {
   vi.advanceTimersByTime(100);
   expect(querySelectorAll).toHaveBeenCalledTimes(3);
   for (const cat of cats) cat.stop();
+});
+
+class FakeObserver {
+  static made: FakeObserver[] = [];
+  observed = new Set<unknown>();
+  observe = vi.fn((target: unknown) => this.observed.add(target));
+  unobserve = vi.fn((target: unknown) => this.observed.delete(target));
+  disconnect = vi.fn(() => this.observed.clear());
+  constructor(public callback: (entries: unknown[]) => void) {
+    FakeObserver.made.push(this);
+  }
+}
+
+function candidate(left: number) {
+  return {
+    nodeType: 1,
+    matches: () => true,
+    querySelectorAll: () => [],
+    closest: () => null,
+    getBoundingClientRect: vi.fn(() => box(left, 40)),
+  };
+}
+
+it("measures only candidates the IntersectionObserver reports near the viewport", () => {
+  const onScreen = candidate(40);
+  const offScreen = candidate(5000);
+  const querySelectorAll = vi.fn(() => [onScreen, offScreen]);
+  vi.stubGlobal("document", { querySelectorAll });
+  vi.stubGlobal("window", { innerWidth: 800, innerHeight: 600 });
+  FakeObserver.made = [];
+  vi.stubGlobal("IntersectionObserver", FakeObserver);
+  vi.stubGlobal("MutationObserver", FakeObserver);
+  const release = retainObstacleScan();
+  const releaseSecond = retainObstacleScan();
+  const [intersections, mutations] = FakeObserver.made;
+  expect(intersections.observed).toEqual(new Set([onScreen, offScreen]));
+  expect(mutations.observe).toHaveBeenCalledWith(
+    document,
+    expect.objectContaining({ childList: true, subtree: true }),
+  );
+
+  // No report yet: measure the whole page rather than miss obstacles.
+  expect(sharedObstacles(0).rects).toHaveLength(1);
+  expect(offScreen.getBoundingClientRect).toHaveBeenCalledOnce();
+
+  intersections.callback([
+    { target: onScreen, isIntersecting: true },
+    { target: offScreen, isIntersecting: false },
+  ]);
+  invalidateObstacleScan();
+  expect(sharedObstacles(1).rects).toEqual([{ left: 40, top: 40, right: 140, bottom: 80 }]);
+  expect(offScreen.getBoundingClientRect).toHaveBeenCalledOnce();
+  expect(querySelectorAll).toHaveBeenCalledTimes(2);
+
+  // Nodes added later are observed; removed ones are forgotten.
+  const added = candidate(200);
+  mutations.callback([{ type: "childList", addedNodes: [added], removedNodes: [onScreen] }]);
+  expect(intersections.observed.has(added)).toBe(true);
+  expect(intersections.observed.has(onScreen)).toBe(false);
+  intersections.callback([{ target: added, isIntersecting: true }]);
+  invalidateObstacleScan();
+  expect(sharedObstacles(2).rects).toEqual([{ left: 200, top: 40, right: 300, bottom: 80 }]);
+
+  release();
+  release();
+  expect(intersections.disconnect).not.toHaveBeenCalled();
+  releaseSecond();
+  expect(intersections.disconnect).toHaveBeenCalledOnce();
+  expect(mutations.disconnect).toHaveBeenCalledOnce();
+
+  // Without IntersectionObserver (jsdom, old browsers) every match is measured, as before.
+  vi.stubGlobal("IntersectionObserver", undefined);
+  const releaseFallback = retainObstacleScan();
+  invalidateObstacleScan();
+  expect(sharedObstacles(3).rects).toHaveLength(1);
+  expect(offScreen.getBoundingClientRect).toHaveBeenCalledTimes(2);
+  releaseFallback();
 });
 
 it("brings every grid up to the newest scan when cats joined at different times", () => {
