@@ -1,7 +1,5 @@
 type CatAnimationElements = {
   el: HTMLDivElement;
-  debugSVG: SVGSVGElement;
-  debugWrapper: HTMLDivElement;
   bubbleEl: HTMLDivElement;
 };
 
@@ -13,10 +11,12 @@ type CatAnimationListeners = {
   persist: (() => void) | null;
   onVisibilityChange: () => void;
   stopAnimationLoop: () => void;
+  /** Releases this cat's hold on the page observers; the last cat out disconnects them. */
+  stopObservers: () => void;
 };
 
 export function teardownCatAnimation(
-  { el, debugSVG, debugWrapper, bubbleEl }: CatAnimationElements,
+  { el, bubbleEl }: CatAnimationElements,
   {
     onMouseMove,
     onPointerDown,
@@ -25,6 +25,7 @@ export function teardownCatAnimation(
     persist,
     onVisibilityChange,
     stopAnimationLoop,
+    stopObservers,
   }: CatAnimationListeners,
 ) {
   document.removeEventListener("mousemove", onMouseMove);
@@ -37,8 +38,9 @@ export function teardownCatAnimation(
     window.removeEventListener("pagehide", persist);
   }
   stopAnimationLoop();
+  stopObservers();
 
-  for (const node of [el, debugSVG, debugWrapper, bubbleEl]) {
+  for (const node of [el, bubbleEl]) {
     if (node.parentNode) {
       node.parentNode.removeChild(node);
     }

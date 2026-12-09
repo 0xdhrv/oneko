@@ -19,12 +19,10 @@ const play = vi.hoisted(() => ({
 }));
 vi.mock("./animation/play", () => ({ createPlay: () => play, restoreKnocked: vi.fn() }));
 vi.mock("./debug-controls/index", () => ({
-  createDebugControls: () => ({ wrapper: document.createElement("div") }),
+  createDebugControls: () => document.createElement("div"),
 }));
 vi.mock("./dom", () => ({
   createCatElement: () => document.createElement("div"),
-  createDebugSVG: () => document.createElement("div"),
-  createDebugHUD: () => document.createElement("div"),
   createBubble: () => ({
     wrapper: document.createElement("div"),
     textEl: document.createElement("div"),
@@ -34,6 +32,7 @@ vi.mock("./dom", () => ({
 
 type FakeElement = {
   parentNode: FakeElement | null;
+  children: FakeElement[];
   style: {
     cssText: string;
     transform: string;
@@ -44,6 +43,7 @@ type FakeElement = {
   };
   setAttribute: ReturnType<typeof vi.fn>;
   appendChild: (child: FakeElement) => void;
+  insertBefore: (child: FakeElement, before: FakeElement | null) => void;
   removeChild: (child: FakeElement) => void;
 };
 
@@ -51,6 +51,7 @@ function element(): FakeElement {
   const properties = new Map<string, { value: string; priority: string }>();
   return {
     parentNode: null as FakeElement | null,
+    children: [],
     style: {
       cssText: "",
       transform: "",
@@ -62,10 +63,16 @@ function element(): FakeElement {
     },
     setAttribute: vi.fn(),
     appendChild(child: FakeElement) {
+      this.insertBefore(child, null);
+    },
+    insertBefore(child: FakeElement, before: FakeElement | null) {
       child.parentNode = this;
+      const index = before ? this.children.indexOf(before) : -1;
+      this.children.splice(index === -1 ? this.children.length : index, 0, child);
     },
     removeChild(child: FakeElement) {
       child.parentNode = null;
+      this.children.splice(this.children.indexOf(child), 1);
     },
   };
 }
@@ -87,6 +94,7 @@ beforeEach(() => {
         created.push(made);
         return made;
       },
+      createElementNS: () => element(),
     }),
   );
   vi.stubGlobal(
@@ -156,6 +164,30 @@ it("saves current position on hidden/pagehide/unmount and removes listeners and 
   expect(storage.setItem).toHaveBeenCalledTimes(3);
 });
 
+it("disconnects the shared page observers when the last cat stops", () => {
+  const made: FakeObserver[] = [];
+  class FakeObserver {
+    observe = vi.fn();
+    unobserve = vi.fn();
+    disconnect = vi.fn();
+    constructor() {
+      made.push(this);
+    }
+  }
+  for (const name of ["IntersectionObserver", "MutationObserver", "ResizeObserver"])
+    vi.stubGlobal(name, FakeObserver);
+  Object.assign(document, { querySelectorAll: () => [] });
+  const first = startCatAnimation(options(false));
+  const second = startCatAnimation(options(false));
+  // Obstacles: intersections and added nodes. Zones: page mutations and zone resizes.
+  expect(made).toHaveLength(4);
+  first();
+  expect(made.filter((observer) => observer.disconnect.mock.calls.length)).toEqual([]);
+  second();
+  expect(made.every((observer) => observer.disconnect.mock.calls.length === 1)).toBe(true);
+  expect(vi.getTimerCount()).toBe(0);
+});
+
 it("does not access storage when persistence is disabled, including teardown", () => {
   const stop = startCatAnimation(options(false));
   Object.assign(document, { hidden: true });
@@ -184,4 +216,63 @@ it("restores the host cursor value and priority after laser cleanup", () => {
   expect(document.body.style.getPropertyValue("cursor")).toBe("crosshair");
   expect(document.body.style.getPropertyPriority("cursor")).toBe("important");
   expect(window.cancelAnimationFrame).toHaveBeenCalledWith(1);
+});
+
+const KONAMI = [
+  "ArrowUp",
+  "ArrowUp",
+  "ArrowDown",
+  "ArrowDown",
+  "ArrowLeft",
+  "ArrowRight",
+  "ArrowLeft",
+  "ArrowRight",
+  "KeyB",
+  "KeyA",
+];
+
+function enterKonami() {
+  for (const code of KONAMI) document.dispatchEvent(Object.assign(new Event("keydown"), { code }));
+}
+
+const display = (node: FakeElement) => (node.style as { display?: string }).display;
+
+async function settleDebugImport() {
+  await vi.dynamicImportSettled();
+  await new Promise((resolve) => setTimeout(resolve));
+}
+
+it("adds no debug nodes until the Konami code loads the debug tools", async () => {
+  vi.useRealTimers();
+  const opts = options(false);
+  const stop = startCatAnimation(opts);
+  const body = (document as unknown as { body: FakeElement }).body;
+  const [cat, bubble] = body.children;
+  expect(body.children).toHaveLength(2);
+
+  enterKonami();
+  expect(opts.stateRef.current.debugMode).toBe(true);
+  await settleDebugImport();
+  // Overlay and panel go in ahead of the cat, as they did when created eagerly.
+  expect(body.children).toHaveLength(4);
+  expect(body.children.slice(2)).toEqual([cat, bubble]);
+  const [svg, wrapper] = body.children;
+  expect([display(svg), display(wrapper)]).toEqual(["block", "flex"]);
+
+  enterKonami();
+  expect(opts.stateRef.current.debugMode).toBe(false);
+  expect([display(svg), display(wrapper)]).toEqual(["none", "none"]);
+
+  stop();
+  expect(body.children).toEqual([]);
+});
+
+it("does not attach debug tools that finish loading after teardown", async () => {
+  vi.useRealTimers();
+  const stop = startCatAnimation(options(false));
+  const body = (document as unknown as { body: FakeElement }).body;
+  enterKonami();
+  stop();
+  await settleDebugImport();
+  expect(body.children).toEqual([]);
 });

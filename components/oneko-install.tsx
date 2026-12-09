@@ -13,7 +13,9 @@ import {
   serializeConfiguration,
 } from "@/lib/oneko/configuration";
 
-const INSTALL_COMMAND = "npx shadcn@latest add https://oneko.dhrv.pw/r/oneko.json";
+// oneko carries the classic coat; oneko-skins adds the rest and installs oneko too.
+const installCommand = (skin: string) =>
+  `npx shadcn@latest add https://oneko.dhrv.pw/r/${skin === "classic" ? "oneko" : "oneko-skins"}.json`;
 
 export function OnekoInstall() {
   const { state, actions } = useOnekoPlayground();
@@ -33,9 +35,10 @@ export function OnekoInstall() {
     [],
   );
   const usage = createOnekoUsage(state);
+  const install = installCommand(state.skin);
   async function copyInstall() {
     try {
-      await navigator.clipboard.writeText(INSTALL_COMMAND);
+      await navigator.clipboard.writeText(install);
       setCopyStatus("Copied. A new home for your cat awaits.");
     } catch {
       setCopyStatus("Select the command above to copy it for your cat.");
@@ -156,7 +159,7 @@ export function OnekoInstall() {
           <input
             aria-label="Cat install command"
             readOnly
-            value={INSTALL_COMMAND}
+            value={install}
             onFocus={(event) => event.target.select()}
           />
           <button type="button" onClick={copyInstall}>

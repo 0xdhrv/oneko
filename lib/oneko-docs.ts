@@ -2,6 +2,8 @@ import type { OnekoProps } from "./oneko/types";
 
 export const DOCS_ORIGIN = "https://oneko.dhrv.pw";
 export const INSTALL_COMMAND = `npx shadcn@latest add ${DOCS_ORIGIN}/r/oneko.json`;
+/** Installs oneko too, so it also works as the only command. */
+export const SKINS_INSTALL_COMMAND = `npx shadcn@latest add ${DOCS_ORIGIN}/r/oneko-skins.json`;
 export const PROP_GROUPS = [
   "Coat & appearance",
   "Paws & play",
@@ -23,7 +25,7 @@ export const PROP_DOCS = {
     type: "OnekoSkin",
     default: '"classic"',
     description:
-      "One of the 24 bundled pixel-art coats. Changing coats keeps the current animation running.",
+      "One of the 24 pixel-art coats: classic ships with the oneko registry item, the rest with oneko-skins. Changing coats keeps the current animation running.",
   },
   spriteSrc: {
     group: "Coat & appearance",
@@ -380,7 +382,7 @@ const AGENT_PROMPT = `Add the Oneko pixel cat to this project using its shadcn r
 Read ${DOCS_ORIGIN}/llms.txt, then ${DOCS_ORIGIN}/docs.md for the full API and integration recipes. Fetch ${DOCS_ORIGIN}/r/oneko.json if you need the exact installable source.
 
 1. Inspect the framework, package manager, existing shadcn setup, import aliases, theme tokens, and client/server boundaries. Preserve unrelated changes.
-2. Install with: ${INSTALL_COMMAND}
+2. Install with: ${INSTALL_COMMAND} (classic coat). To use any other named skin, run ${SKINS_INSTALL_COMMAND} instead; it installs oneko as well.
 3. Mount one Oneko instance in an appropriate client component. For Next.js App Router, use the documented dynamic import with ssr: false inside a client wrapper, then render that wrapper from the layout.
 4. Start with meow={false} unless the sound assets are installed. Keep the built-in reduced-motion behavior, pixel art, and theme-token bubble styling. Keep cat thoughts cat-themed, and sleeping thoughts sleepy.
 5. Use documented props to match this site. Put data-oneko-zone="avoid" on sensitive UI that needs space. Use initialPos with persistPosition={false} when a fixed starting spot is required. Do not add new settings unless needed.
@@ -407,7 +409,7 @@ export const DOC_SECTIONS: DocSection[] = [
     blocks: [
       {
         kind: "text",
-        text: "Oneko is a shadcn registry component for React. The installer copies the component, hooks, animation engine, 24 bundled skins, and skin credits into your project. You own the code. Start from a React project with shadcn configured and a working import alias.",
+        text: "Oneko is a shadcn registry component for React. The installer copies the component, hooks, animation engine, the classic coat, and skin credits into your project. You own the code. Start from a React project with shadcn configured and a working import alias.",
       },
       {
         kind: "code",
@@ -417,13 +419,13 @@ export const DOC_SECTIONS: DocSection[] = [
       },
       {
         kind: "code",
-        label: "Classic coat and custom sprites only",
+        label: "Add the other 23 coats",
         language: "bash",
-        code: "npx shadcn@latest add https://oneko.dhrv.pw/r/oneko-classic.json",
+        code: SKINS_INSTALL_COMMAND,
       },
       {
         kind: "text",
-        text: "Choose one installation per project. The classic item has the same engine and component path, with only the classic coat embedded. Both add about 31 KB gzipped up front; the full item loads its other sheets (about 558 KB) only when a named skin is first rendered. Named skins such as calico need the full item; custom spriteSrc works with either. To switch versions, run the other install command and review overwritten files. Studio exports use the full install command.",
+        text: "The oneko item embeds only the classic coat and supports custom spriteSrc. oneko-skins adds the other 23 coats and installs oneko first if it is missing, so it also works as the only command. It replaces lib/oneko/skin-sheet-loaders.ts with one loader per coat; allow that overwrite if asked. Either way about 31 KB gzipped loads up front, and each extra coat is its own 4–8 KB chunk fetched the first time it is rendered. To update an installation with skins, run the oneko-skins command again: adding oneko alone restores the classic-only loaders. The former oneko-classic URL still works and installs the same files as oneko. Studio exports with a named coat use the oneko-skins command.",
       },
       {
         kind: "text",
@@ -610,7 +612,7 @@ export const DOC_SECTIONS: DocSection[] = [
     blocks: [
       {
         kind: "text",
-        text: "Choose classic, black, gray, calico, tora, catppuccin, ghost, silver, spirit, valentine, maia, vaporwave, ginger, sage, siamese, strawberry-milk, blue-frost, lavender, tuxedo, peach, honey, mocha, mint, or midnight-blue. All skins ship with the full registry; the classic-only item includes classic and supports custom spriteSrc. Neither requires a separate image download. The original 12 sheets are unchanged; 12 generated coat variants are prepared at the same frame size.",
+        text: "Choose classic, black, gray, calico, tora, catppuccin, ghost, silver, spirit, valentine, maia, vaporwave, ginger, sage, siamese, strawberry-milk, blue-frost, lavender, tuxedo, peach, honey, mocha, mint, or midnight-blue. The oneko registry item includes classic and supports custom spriteSrc; oneko-skins adds the rest. Neither requires a separate image download. The original 12 sheets keep their original pixels; 12 generated coat variants are prepared at the same frame size.",
       },
       {
         kind: "code",

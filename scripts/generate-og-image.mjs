@@ -2,10 +2,11 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
+import { readSkinSheets, toDataURL } from "./skin-sheets.mjs";
 
 const root = join(fileURLToPath(new URL(".", import.meta.url)), "..");
 const out = join(root, "public", "og.png");
-const sheets = JSON.parse(readFileSync(join(root, "lib/oneko/skin-sheets.json"), "utf8"));
+const sheets = await readSkinSheets();
 const font = readFileSync(
   join(root, "node_modules/geist/dist/fonts/geist-pixel/GeistPixel-Square.woff2"),
 ).toString("base64");
@@ -24,7 +25,7 @@ const cats = [
 const catHtml = cats
   .map(
     ({ skin, frame: [x, y] }) =>
-      `<div class="cat" style="background-image:url(${sheets[skin]});background-position:-${x * 32 * SCALE}px -${y * 32 * SCALE}px"></div>`,
+      `<div class="cat" style="background-image:url(${toDataURL(sheets[skin])});background-position:-${x * 32 * SCALE}px -${y * 32 * SCALE}px"></div>`,
   )
   .join("");
 

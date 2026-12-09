@@ -7,8 +7,12 @@ export const STEER_LERP = 0.3;
 export const MAX_VEL_FACTOR = 1.5;
 
 export const OBSTACLE_INTERVAL = 30;
-/** Ticks between re-reading zone rects; scrolling and resizing also trigger a re-read. */
-export const ZONE_INTERVAL = 5;
+/**
+ * Ticks between safety re-reads of zone rects, for changes no observer reports (a stylesheet or
+ * hover state hiding a zone, content above it pushing it down). Page mutations, zone resizes,
+ * scrolling, and resizing trigger a re-read on the next tick.
+ */
+export const ZONE_INTERVAL = 30;
 /** Quiet time after the last scroll or resize before the page's obstacles are scanned again. */
 export const SCROLL_SETTLE_MS = 150;
 export const MIN_OBSTACLE_AREA = 500;
@@ -396,22 +400,6 @@ export const IDLE_ANIMATION_DURATIONS: Record<string, number> = {
   scratchWallS: 24,
   scratchWallE: 24,
   scratchWallW: 24,
-};
-
-export const debugColor = {
-  panelBg: "color-mix(in srgb, var(--background) 88%, transparent)",
-  panelBorder: "color-mix(in srgb, var(--border) 70%, transparent)",
-  panelText: "var(--foreground)",
-  panelSubtle: "var(--muted-foreground)",
-  controlBg: "color-mix(in srgb, var(--muted) 72%, transparent)",
-  controlBorder: "var(--border)",
-  accent: "var(--ring)",
-  accentStrong: "var(--primary)",
-  danger: "var(--destructive)",
-  dangerSoft: "color-mix(in srgb, var(--destructive) 30%, transparent)",
-  trail: "color-mix(in srgb, var(--ring) 60%, transparent)",
-  trailDot: "color-mix(in srgb, var(--ring) 76%, transparent)",
-  gridStroke: "color-mix(in srgb, var(--muted-foreground) 18%, transparent)",
 };
 
 export const DEFAULT_POSITION = {

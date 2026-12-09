@@ -7,7 +7,7 @@
       "name": "oneko",
       "type": "registry:component",
       "title": "Oneko",
-      "description": "Pixel cat for React with 24 skins, keep-out zones, favorite spots, pause and nap controls, custom sprite sheets and text pools, adjustable bubbles, optional sounds that are off by default, and configurable motion.",
+      "description": "Pixel cat for React with the classic coat, keep-out zones, favorite spots, pause and nap controls, custom sprite sheets and text pools, adjustable bubbles, optional sounds that are off by default, and configurable motion. Add oneko-skins for 23 more coats.",
       "author": "dhrv <https://oneko.dhrv.pw>",
       "categories": ["visualization", "misc"],
       "dependencies": [],
@@ -175,6 +175,10 @@
           "type": "registry:lib"
         },
         {
+          "path": "lib/oneko/debug-tools.ts",
+          "type": "registry:lib"
+        },
+        {
           "path": "lib/oneko/dom.ts",
           "type": "registry:lib"
         },
@@ -196,6 +200,10 @@
         },
         {
           "path": "lib/oneko/obstacle-filters.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "lib/oneko/obstacle-scan.ts",
           "type": "registry:lib"
         },
         {
@@ -235,19 +243,14 @@
           "type": "registry:lib"
         },
         {
-          "path": "lib/oneko/skin-sheets.json",
-          "type": "registry:lib",
-          "target": "lib/oneko/skin-sheets.json"
-        },
-        {
           "path": "lib/oneko/skin-classic.json",
           "type": "registry:lib",
           "target": "lib/oneko/skin-classic.json"
         },
         {
-          "path": "lib/oneko/skin-ids.json",
+          "path": "registry/oneko/skin-sheet-loaders.ts",
           "type": "registry:lib",
-          "target": "lib/oneko/skin-ids.json"
+          "target": "lib/oneko/skin-sheet-loaders.ts"
         },
         {
           "path": "lib/oneko/skin-catalog.ts",
@@ -278,11 +281,148 @@
           "type": "registry:lib"
         },
         {
+          "path": "lib/oneko/zone-watch.ts",
+          "type": "registry:lib"
+        },
+        {
           "path": "lib/oneko/zones.ts",
           "type": "registry:lib"
         }
       ],
-      "docs": "Includes the React component, animation hooks, engine, 24 bundled pixel-art skins, and skin credits. Pass spriteSrc for a custom 256x128 PNG in the classic 8x4 layout and bubbleText as a string or array of thoughts. Customize paused, followCursor, sleepEnabled, bubblePlacement, and bubbleScale without remounting. Mark elements with data-oneko-zone=\"avoid\" or data-oneko-zone=\"attract\", or pass zones using selectors or viewport rectangles. Render from a client-only entry point. Sound is off by default. To enable it, copy sound files to public/cat-sounds/, set meow={true}, and optionally set soundBasePath to your sound directory. Use storageKey for independent saved positions."
+      "docs": "Includes the React component, animation hooks, engine, the classic coat, and skin credits. For the other 23 coats, also add https://oneko.dhrv.pw/r/oneko-skins.json. Pass spriteSrc for a custom 256x128 PNG in the classic 8x4 layout and bubbleText as a string or array of thoughts. Customize paused, followCursor, sleepEnabled, bubblePlacement, and bubbleScale without remounting. Mark elements with data-oneko-zone=\"avoid\" or data-oneko-zone=\"attract\", or pass zones using selectors or viewport rectangles. Render from a client-only entry point. Sound is off by default. To enable it, copy sound files to public/cat-sounds/, set meow={true}, and optionally set soundBasePath to your sound directory. Use storageKey for independent saved positions."
+    },
+    {
+      "name": "oneko-skins",
+      "type": "registry:lib",
+      "title": "Oneko skins",
+      "description": "The other 23 pixel-art coats for Oneko, from calico and tora to tuxedo and midnight-blue. Each coat loads as its own small chunk the first time it is shown.",
+      "author": "dhrv <https://oneko.dhrv.pw>",
+      "categories": ["visualization", "misc"],
+      "dependencies": [],
+      "registryDependencies": ["https://oneko.dhrv.pw/r/oneko.json"],
+      "files": [
+        {
+          "path": "lib/oneko/skin-sheet-loaders.ts",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheet-loaders.ts"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/black.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/black.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/blue-frost.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/blue-frost.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/calico.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/calico.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/catppuccin.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/catppuccin.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/ghost.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/ghost.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/ginger.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/ginger.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/gray.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/gray.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/honey.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/honey.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/lavender.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/lavender.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/maia.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/maia.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/midnight-blue.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/midnight-blue.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/mint.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/mint.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/mocha.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/mocha.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/peach.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/peach.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/sage.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/sage.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/siamese.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/siamese.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/silver.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/silver.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/spirit.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/spirit.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/strawberry-milk.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/strawberry-milk.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/tora.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/tora.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/tuxedo.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/tuxedo.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/valentine.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/valentine.json"
+        },
+        {
+          "path": "lib/oneko/skin-sheets/vaporwave.json",
+          "type": "registry:lib",
+          "target": "lib/oneko/skin-sheets/vaporwave.json"
+        }
+      ],
+      "docs": "Adds 23 coats to Oneko and installs the oneko item if it is missing. lib/oneko/skin-sheet-loaders.ts replaces the classic-only file from oneko; if asked, allow that overwrite. To update later, run this command again rather than adding oneko alone, which would restore the classic-only file."
     }
   ]
 }

@@ -1,3 +1,4 @@
+import { wakeAnimationLoop } from "./animation-loop";
 import { OBSTACLE_INTERVAL, PATH_RECALC_INTERVAL, TILE, ZONE_INTERVAL } from "./constants";
 import {
   catZoneRadius,
@@ -11,6 +12,7 @@ import {
 import type { CatRuntimeState, ObstacleRect, PathPoint } from "./types";
 import type { CatAnimationDeps } from "./animation/deps";
 import { errandPoint } from "./animation/errand-point";
+import { syncZoneElements } from "./zone-watch";
 
 export const EMPTY_ZONES: readonly OnekoZone[] = [];
 export type ZoneRuntimeState = {
@@ -20,6 +22,8 @@ export type ZoneRuntimeState = {
   signature: string;
   /** Frame the zone rects were last read from the DOM; -Infinity forces a re-read. */
   collectedFrame: number;
+  /** Elements the last read looked at, watched for changes that move or hide them. */
+  elements: Element[];
   targetId: string | null;
   visitFrames: number;
   cooldownFrames: number;
@@ -35,6 +39,7 @@ export function createZoneState(): ZoneRuntimeState {
     favorites: [],
     signature: "",
     collectedFrame: -Infinity,
+    elements: [],
     targetId: null,
     visitFrames: 0,
     cooldownFrames: 50,
@@ -44,11 +49,25 @@ export function createZoneState(): ZoneRuntimeState {
   };
 }
 
+/** Zones may have changed: re-read them on the next tick, which comes at full speed. */
+export function invalidateZones(s: CatRuntimeState): void {
+  s.zoneState.collectedFrame = -Infinity;
+  wakeAnimationLoop();
+}
+
 /** Read zone rects from the DOM, and rebuild paths only when they moved. */
 function collect(s: CatRuntimeState, radius: number) {
   const zones = s.zoneState;
   zones.collectedFrame = s.frameCount;
-  const resolved = collectZones(zones.definitions);
+  const elements: Element[] = [];
+  const resolved = collectZones(zones.definitions, elements);
+  if (
+    elements.length !== zones.elements.length ||
+    elements.some((element, index) => element !== zones.elements[index])
+  ) {
+    zones.elements = elements;
+    syncZoneElements();
+  }
   const signature = JSON.stringify([resolved, radius]);
   if (signature === zones.signature) return;
   zones.signature = signature;
@@ -131,12 +150,12 @@ export function updateZoneTarget(
     zones.visitFrames = 0;
     zones.cooldownFrames = 50;
   } else if (zones.targetId) {
-    zones.visitFrames--;
+    zones.visitFrames -= s.frameStep;
     if (zones.visitFrames <= 0 || !favorites.some((zone) => zone.id === zones.targetId)) {
       zones.targetId = null;
       zones.cooldownFrames = 80;
     }
-  } else if (--zones.cooldownFrames <= 0) {
+  } else if ((zones.cooldownFrames -= s.frameStep) <= 0) {
     zones.cooldownFrames = 50;
     if (favorites.length && random() < zones.chance) {
       const index = Math.min(favorites.length - 1, Math.floor(random() * favorites.length));

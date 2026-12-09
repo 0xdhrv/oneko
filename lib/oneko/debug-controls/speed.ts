@@ -1,6 +1,5 @@
-import { debugColor } from "../constants";
 import type { CatRuntimeState } from "../types";
-import { makeRow, sectionLabel } from "./ui";
+import { debugColor, makeRow, sectionLabel } from "./ui";
 
 export function appendSpeedSection(body: HTMLElement, stateRef: { current: CatRuntimeState }) {
   body.appendChild(sectionLabel("speed"));

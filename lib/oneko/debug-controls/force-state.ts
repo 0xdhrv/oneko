@@ -1,6 +1,5 @@
-import { debugColor } from "../constants";
 import type { CatActivityState, CatRuntimeState, IdleActivityState } from "../types";
-import { makeBtn, makeRow, sectionLabel, selectStyle } from "./ui";
+import { debugColor, makeBtn, makeRow, sectionLabel, selectStyle } from "./ui";
 
 const ALL_STATES = [
   "moving",

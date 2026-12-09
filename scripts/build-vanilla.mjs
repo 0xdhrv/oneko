@@ -27,6 +27,8 @@ await build({
       fileName: () => "oneko.js",
     },
     rollupOptions: {
+      // Lazy chunks import the engine back from oneko.js instead of splitting it into a shared chunk.
+      preserveEntrySignatures: "allow-extension",
       output: { chunkFileNames: "oneko/[name]-[hash].js" },
     },
   },

@@ -104,7 +104,7 @@ export function updateIdleAnimation(deps: CatAnimationDeps) {
   const spriteIndex = computeIdleSpriteIndex(animName, s.idleAnimationFrame, s.cfg.animationSpeed);
   setSprite(deps, animName, spriteIndex);
   clearRotation(deps);
-  s.idleAnimationFrame += 1;
+  s.idleAnimationFrame += s.frameStep;
   resetOrLoopIdleAnimation(s, animName, getIdleAnimationDuration(animName, s.cfg.animationSpeed));
   return true;
 }

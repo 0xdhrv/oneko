@@ -6,17 +6,17 @@
 // concept: the concept is quantized to a small palette, reduced to sprite resolution, aligned to
 // Classic cell by cell, and sampled for each fur pixel.
 //
-//   node scripts/prepare-generated-skins.mjs            rebuild runtime PNGs and the catalog
+//   node scripts/prepare-generated-skins.mjs            rebuild runtime PNGs and the bundled sheets
 //   node scripts/prepare-generated-skins.mjs --out DIR  write PNGs to DIR only (preview)
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { crc32, deflateSync } from "node:zlib";
 import sharp from "sharp";
+import { optimizeSheet, readSkinSheets, writeSkinSheets } from "./skin-sheets.mjs";
 
 const root = new URL("../", import.meta.url);
-const catalog = new URL("lib/oneko/skin-sheets.json", root);
-const sheets = JSON.parse(await readFile(catalog, "utf8"));
+const sheets = await readSkinSheets();
 const outIndex = process.argv.indexOf("--out");
 const previewDir = outIndex === -1 ? null : process.argv[outIndex + 1];
 
@@ -52,29 +52,23 @@ const variants = {
   "midnight-blue": { eyes: [244, 170, 40] },
 };
 
-const classic = await decode(Buffer.from(sheets.classic.split(",")[1], "base64"));
+const classic = await decode(sheets.classic);
 if (classic.width !== W || classic.height !== H) throw new Error("Classic sheet must be 256 x 128");
 const eyePixels = eyeIslands();
 
 for (const [id, options] of Object.entries(variants)) {
   const concept = await decode(await readFile(new URL(`output/skins/${id}-concept.png`, root)));
-  const png = await encode(recolor(concept, options));
+  const png = await optimizeSheet(encode(recolor(concept, options)));
   if (previewDir) {
     await mkdir(previewDir, { recursive: true });
     await writeFile(join(previewDir, `${id}.png`), png);
   } else {
     await writeFile(new URL(`output/skins/${id}.png`, root), png);
-    sheets[id] = `data:image/png;base64,${png.toString("base64")}`;
+    sheets[id] = png;
   }
 }
 
-if (!previewDir) {
-  await writeFile(catalog, `${JSON.stringify(sheets, null, 2)}\n`);
-  await writeFile(
-    new URL("lib/oneko/skin-ids.json", root),
-    `${JSON.stringify(Object.keys(sheets), null, 2)}\n`,
-  );
-}
+if (!previewDir) await writeSkinSheets(sheets);
 
 async function decode(buffer) {
   const { data, info } = await sharp(buffer)
@@ -84,8 +78,7 @@ async function decode(buffer) {
   return { data, width: info.width, height: info.height };
 }
 
-// Byte-for-byte what the studio's encodeSheet writes, so re-saving a coat in the studio
-// never changes its size.
+// The same indexed PNG the studio's encodeSheet writes; optimizeSheet then recompresses it.
 function encode(pixels) {
   const palette = new Map();
   const view = new DataView(pixels.buffer, pixels.byteOffset, pixels.byteLength);

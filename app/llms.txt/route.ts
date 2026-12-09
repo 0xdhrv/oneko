@@ -1,4 +1,4 @@
-import { DOCS_ORIGIN, INSTALL_COMMAND } from "@/lib/oneko-docs";
+import { DOCS_ORIGIN, INSTALL_COMMAND, SKINS_INSTALL_COMMAND } from "@/lib/oneko-docs";
 
 export const dynamic = "force-static";
 export function GET() {
@@ -13,7 +13,7 @@ Use Oneko when a developer wants a decorative cursor-following cat, a quiet stat
 ## Integration workflow
 
 1. Read the full documentation below before editing. Inspect the project's framework, package manager, shadcn configuration, import aliases, and client boundaries.
-2. Install with: ${INSTALL_COMMAND}
+2. Install with: ${INSTALL_COMMAND} (classic coat). For any other named skin, run ${SKINS_INSTALL_COMMAND} instead; it installs oneko as well.
 3. Use a browser-only entry point. In Next.js App Router, put dynamic(() => import("@/components/oneko"), { ssr: false }) inside a client wrapper.
 4. Start with meow={false} unless the optional sound files are present. Keep reduced-motion behavior and existing theme tokens. Mount one instance.
    Without React, add <script type="module" src="${DOCS_ORIGIN}/oneko.js"></script> with data- attributes named after the props instead of steps 2–3.
@@ -26,7 +26,8 @@ Use Oneko when a developer wants a decorative cursor-following cat, a quiet stat
 - [Full component guide](${DOCS_ORIGIN}/docs.md): All props, defaults, units, recipes, callbacks, caveats, and a ready-to-use agent prompt.
 - [Human-readable guide](${DOCS_ORIGIN}/docs): Server-rendered HTML with section and prop anchors.
 - [Complete context](${DOCS_ORIGIN}/llms-full.txt): The same complete guide as plain text.
-- [Installable registry](${DOCS_ORIGIN}/r/oneko.json): Component source, hooks, engine, bundled skins, and credits.
+- [Installable registry](${DOCS_ORIGIN}/r/oneko.json): Component source, hooks, engine, the classic coat, and credits.
+- [Extra coats](${DOCS_ORIGIN}/r/oneko-skins.json): The other 23 coats, each loaded on first use.
 - [Source repository](https://github.com/0xdhrv/oneko): Maintained source and optional sound assets.
 
 ## Discovery

@@ -5,6 +5,7 @@ import {
   readAffection,
   writeAffection,
 } from "../affection";
+import { wakeAnimationLoop } from "../animation-loop";
 import { PET_MESSAGES, TILE } from "../constants";
 import { moodForHour, NEUTRAL_MOOD } from "../mood";
 import { isNearestCat } from "../pack";
@@ -70,6 +71,7 @@ function rouse(s: CatRuntimeState) {
 /** Pet the cat: a purr, a bubble, and a little more affection. */
 export function petCat(deps: CatAnimationDeps): void {
   const s = deps.stateRef.current;
+  wakeAnimationLoop();
   rouse(s);
   const affection = bumpAffection(s);
   speak(deps, s.cfg.affection && affectionTier(affection) >= 2 ? FOND_PET_MESSAGES : PET_MESSAGES);
@@ -238,7 +240,7 @@ export function createPlay(deps: CatAnimationDeps) {
     }
     if (state.errand || state.cfg.laserPointer || state.perchTarget || state.zoneState.targetId)
       return;
-    if (--state.errandCooldown > 0) return;
+    if ((state.errandCooldown -= state.frameStep) > 0) return;
     state.errandCooldown = ERRAND_CHECK_FRAMES;
     if (state.idleTime === 0 || Math.random() >= ERRAND_CHANCE) return;
     const size = TILE * state.cfg.scale;
@@ -374,7 +376,7 @@ export function createPlay(deps: CatAnimationDeps) {
         if (errand.frames >= KNOCK_STARE_FRAMES) {
           knockOver(errand.el, errand.direction);
           speak(deps, KNOCK_MESSAGES);
-          playSound(deps, "hiss");
+          playSound(deps, "hiss", true);
           endErrand(ERRAND_REST_FRAMES);
         }
         return;
@@ -566,6 +568,7 @@ export function createPlay(deps: CatAnimationDeps) {
       text: text.slice(0, 200),
       frames: state.cfg.bubbleDisplayFrames,
     };
+    wakeAnimationLoop();
   };
 
   const onMouseOver = (event: MouseEvent) => {
