@@ -16,8 +16,7 @@ const BUDGETS = {
   "public/r/oneko-skins.json": 140_000,
 };
 
-const gzip = (path) =>
-  gzipSync(readFileSync(resolve(root, path)), { level: 9 }).length;
+const gzip = (path) => gzipSync(readFileSync(resolve(root, path)), { level: 9 }).length;
 const raw = (path) => readFileSync(resolve(root, path)).length;
 
 const chunks = readdirSync(resolve(root, "public/oneko")).map((name) => ({
@@ -38,11 +37,8 @@ for (const [label, limit] of Object.entries(BUDGETS)) {
   const size = measured[label];
   const ok = size <= limit;
   over ||= !ok;
-  const note =
-    label.startsWith("largest") && largest ? ` (${largest.name})` : "";
-  console.log(
-    `${ok ? "ok  " : "OVER"} ${label}: ${size} / ${limit} bytes${note}`,
-  );
+  const note = label.startsWith("largest") && largest ? ` (${largest.name})` : "";
+  console.log(`${ok ? "ok  " : "OVER"} ${label}: ${size} / ${limit} bytes${note}`);
 }
 if (over) {
   console.error(
