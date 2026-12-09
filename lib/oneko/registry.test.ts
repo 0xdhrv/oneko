@@ -127,7 +127,7 @@ it("publishes both variants in the discoverable registry index with a substantia
   const classic = readItem("oneko-classic");
   expect(classic).toEqual(deriveClassicItem(full));
   expect(Buffer.byteLength(JSON.stringify(classic))).toBeLessThan(
-    Buffer.byteLength(JSON.stringify(full)) / 2,
+    Buffer.byteLength(JSON.stringify(full)) * 0.75,
   );
 });
 

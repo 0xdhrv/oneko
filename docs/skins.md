@@ -29,10 +29,12 @@ playground clears the tint to show the original art.
 
 `lib/oneko/skins.ts` is the typed catalog. `lib/oneko/skin-sheets.json` contains the bundled PNG bytes
 as data URLs, so the component and its previews work without third-party image requests. Sites with
-a Content Security Policy should allow `data:` in `img-src`. The 12 original sheets remain unmodified.
+a Content Security Policy should allow `data:` in `img-src`. The 12 original sheets keep their original
+pixels; `node scripts/skin-sheets.mjs` stores every sheet as the smallest PNG that decodes to the same
+RGBA bytes.
 
-To add a coat, preserve the original file and attribution, add its data URL and catalog entry, then
-run `pnpm test` and `pnpm run registry:build`. The skin tests decode every sheet and check that every
+To add a coat, preserve the original file and attribution, add its data URL and catalog entry, run
+`node scripts/skin-sheets.mjs`, then run `pnpm test` and `pnpm run registry:build`. The skin tests decode every sheet and check that every
 animation frame contains visible pixels.
 
 ## Your own sprite sheet

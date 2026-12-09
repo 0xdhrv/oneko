@@ -7,6 +7,7 @@ import sheets from "./skin-sheets.json";
 import classicSheet from "./skin-classic.json";
 import skinIds from "./skin-ids.json";
 import { SKIN_CATALOG } from "./skin-catalog";
+import { optimizeSheet } from "../../scripts/skin-sheets.mjs";
 
 describe("bundled cat skins", () => {
   it("exposes exactly the bundled sheet IDs, without duplicate or missing catalog entries", () => {
@@ -37,6 +38,10 @@ describe("bundled cat skins", () => {
       }
     },
   );
+  it.each(ONEKO_SKINS)("$name is stored as its smallest lossless PNG", async ({ id }) => {
+    const png = Buffer.from(getBundledSkinSource(id).split(",")[1], "base64");
+    expect((await optimizeSheet(png)).equals(png), "Run node scripts/skin-sheets.mjs").toBe(true);
+  });
   it("falls back to the classic cat for unknown skin IDs", async () => {
     expect(isOnekoSkin("__proto__")).toBe(false);
     expect(getSkinSource("unknown" as OnekoSkin)).toBe(sheets.classic);
