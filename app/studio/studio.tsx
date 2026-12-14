@@ -81,7 +81,9 @@ export default function OnekoStudio() {
           <Link href="/docs">
             Cat docs <ArrowUpRight size={14} aria-hidden="true" />
           </Link>
-          <a href="https://dhrv.pw">Made by dhrv</a>
+          <a href="https://dhrv.pw/" rel="author">
+            Dhruv Suthar
+          </a>
         </nav>
         <header className="studio-heading">
           <h1>
