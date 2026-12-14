@@ -70,7 +70,9 @@ export default function HomePage() {
         </section>
       </main>
       <footer className="oneko-footer">
-        <a href="https://dhrv.pw">Made by dhrv</a>
+        <a href="https://dhrv.pw/" rel="author">
+          Made by Dhruv Suthar
+        </a>
         <Link href="/docs">Cat docs</Link>
         <InspirationAttribution />
         <a

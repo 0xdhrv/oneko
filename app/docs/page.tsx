@@ -181,7 +181,9 @@ export default async function DocsPage() {
             </section>
           ))}
           <footer className="docs-footer">
-            <a href="https://dhrv.pw">Made by dhrv</a>
+            <a href="https://dhrv.pw/" rel="author">
+              Made by Dhruv Suthar
+            </a>
             <p>A small cat. A little company.</p>
             <Link href="/">
               Back to your cat <ArrowUpRight size={14} aria-hidden="true" />
