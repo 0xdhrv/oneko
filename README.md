@@ -4,6 +4,11 @@
   <h1>Oneko</h1>
   <p>A tiny pixel cat for your website. React, Svelte, Vue, Solid, one script tag, or every site in Chrome.</p>
   <p>
+    <a href="https://chromewebstore.google.com/detail/oneko/dbhinldnlhbadokpbmoeabfcfcclfjdd"><img src="./docs/media/add-to-chrome.svg" alt="Add to Chrome" width="158" height="44" /></a>
+  </p>
+  <p>
+    <a href="https://youtu.be/WSm5wOtGrZQ">Watch the demo</a>
+    ·
     <a href="https://oneko.dhrv.pw">Playground</a>
     ·
     <a href="https://oneko.dhrv.pw/studio">Studio</a>
@@ -153,8 +158,22 @@ Lit, and other frameworks, or the `createOneko()` API. See
 
 ## Chrome extension
 
-The [extension](extension/README.md) puts the cat on every site you visit, with a toolbar popup
-for the coat, size, sounds, and a per-site switch.
+[Add Oneko to Chrome](https://chromewebstore.google.com/detail/oneko/dbhinldnlhbadokpbmoeabfcfcclfjdd)
+to let the cat follow your cursor as you browse. Open Oneko in the toolbar to pick a coat,
+adjust the cat’s size, turn on sounds, or hide Oneko on a specific site.
+
+<p align="center">
+  <a href="https://youtu.be/WSm5wOtGrZQ">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./docs/media/oneko-chrome-dark.png" />
+      <img src="./docs/media/oneko-chrome.png" width="672" alt="Watch Oneko for Chrome on YouTube" />
+    </picture>
+    <br />
+    ▶ Watch the 18-second demo
+  </a>
+</p>
+
+To build and load the extension locally, see the [extension guide](extension/README.md).
 
 ## Documentation
 
